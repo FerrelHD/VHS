@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, CSSProperties } from "react";
+import { memo, useCallback, useRef, useState, CSSProperties } from "react";
 import { motion } from "motion/react";
 import { TAPE_PROJECTS, ARCHIVE_CATEGORIES, ArchiveCategoryFilter } from "@/data/tapes";
 import { audio } from "@/lib/audio";
@@ -26,6 +26,99 @@ const SHARD_COORDINATES = [
   { top: "76%", left: "82%", depth: 1.8, rotY: -14, rotX: 9, rotate: -2 },    // EP.10 - Bottom Right Outer
 ];
 
+const ArchiveVoid = memo(function ArchiveVoid({
+  filter,
+  onSelectProject,
+  onHoverChange,
+}: {
+  filter: ArchiveCategoryFilter;
+  onSelectProject: (index: number) => void;
+  onHoverChange: (index: number | null) => void;
+}) {
+  return (
+    <Floating
+      sensitivity={-1.1}
+      easingFactor={0.06}
+      className="overflow-hidden [perspective:1200px] [transform-style:preserve-3d]"
+    >
+      {TAPE_PROJECTS.map((tape, idx) => {
+        const coord = SHARD_COORDINATES[idx] || {
+          top: "50%",
+          left: "50%",
+          depth: 1,
+          rotY: 0,
+          rotX: 0,
+          rotate: 0,
+        };
+        const isMatch = filter === "all" || tape.categoryFilter === filter;
+
+        return (
+          <FloatingElement
+            key={tape.id}
+            depth={coord.depth}
+            className={`transition-opacity duration-500 [transform-style:preserve-3d] ${
+              isMatch ? "opacity-100" : "opacity-20 pointer-events-none"
+            }`}
+            style={
+              {
+                top: coord.top,
+                left: coord.left,
+              } as CSSProperties
+            }
+          >
+            <div
+              onClick={() => {
+                audio.playClick(1.2);
+                onSelectProject(idx);
+              }}
+              onMouseEnter={() => {
+                audio.playClick(1.4);
+                onHoverChange(idx);
+              }}
+              onMouseLeave={() => {
+                onHoverChange(null);
+              }}
+              style={{
+                transform: `perspective(1000px) rotateY(${coord.rotY}deg) rotateX(${coord.rotX}deg) rotateZ(${coord.rotate}deg)`,
+                transformStyle: "preserve-3d",
+              }}
+              className="group relative cursor-pointer select-none will-change-transform active:scale-95"
+            >
+              {/* Physical VHS Mini Sleeve Poster (Option 3: Analog Plastic Gloss Sheen, zero physical scale) */}
+              <div className="relative w-[78px] sm:w-[98px] md:w-[118px] lg:w-[136px] aspect-[130/196] bg-[#141210] rounded-xs border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
+                <img
+                  src={`/tapes/${tape.id}-front.webp?v=${tape.wearSeed}`}
+                  alt={tape.title}
+                  className="w-full h-full object-cover rounded-xs pointer-events-none transition-[filter] duration-300 contrast-105 brightness-95 group-hover:contrast-115 group-hover:brightness-105"
+                />
+
+                {/* 1. Base Subtle Ambient Sheen */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/10 pointer-events-none" />
+
+                {/* 2. Analog Physical Plastic Gloss Reflection (Sweeps across on hover) */}
+                <div
+                  className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-white/30 pointer-events-none transition-opacity duration-300 opacity-0 group-hover:opacity-100"
+                  style={{ mixBlendMode: "overlay" }}
+                />
+
+                {/* 3. Shard Play Tag Overlay */}
+                <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between text-[8px] font-mono tracking-wider">
+                  <span className="font-bold text-white/70 group-hover:text-white group-hover:phosphor-glow transition-colors duration-200">
+                    {tape.code}
+                  </span>
+                  <span className="font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    PLAY ↗
+                  </span>
+                </div>
+              </div>
+            </div>
+          </FloatingElement>
+        );
+      })}
+    </Floating>
+  );
+});
+
 /**
  * Cyberpunk: Edgerunners Cinematic Floating Vault (Option A).
  * Replaces linear scrolling with an authentic floating 3D cyberspace void.
@@ -38,6 +131,10 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
 
   // Apply authentic CRT barrel distortion curvature
   useCrtBend(0.09, containerRef);
+
+  const handleHoverChange = useCallback((idx: number | null) => {
+    setHoveredIndex((prev) => (prev === idx ? prev : idx));
+  }, []);
 
   const activeCount =
     filter === "all"
@@ -117,87 +214,12 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
         </div>
       </motion.div>
 
-      {/* 2. 3D FLOATING PARALLAX VOID (Option A: 3D Spherical Concave Dome) */}
-      <Floating sensitivity={-1.1} easingFactor={0.06} className="overflow-hidden [perspective:1200px] [transform-style:preserve-3d]">
-        {TAPE_PROJECTS.map((tape, idx) => {
-          const coord = SHARD_COORDINATES[idx] || {
-            top: "50%",
-            left: "50%",
-            depth: 1,
-            rotY: 0,
-            rotX: 0,
-            rotate: 0,
-          };
-          const isMatch = filter === "all" || tape.categoryFilter === filter;
-
-          return (
-            <FloatingElement
-              key={tape.id}
-              depth={coord.depth}
-              className={`transition-opacity duration-500 [transform-style:preserve-3d] ${
-                isMatch ? "opacity-100" : "opacity-20 pointer-events-none"
-              }`}
-              style={
-                {
-                  top: coord.top,
-                  left: coord.left,
-                } as CSSProperties
-              }
-            >
-              <div
-                onClick={() => {
-                  audio.playClick(1.2);
-                  onSelectProject(idx);
-                }}
-                onMouseEnter={() => {
-                  if (hoveredIndex !== idx) {
-                    audio.playClick(1.4);
-                    setHoveredIndex(idx);
-                  }
-                }}
-                onMouseLeave={() => {
-                  setHoveredIndex(null);
-                }}
-                style={{
-                  transform: `perspective(1000px) rotateY(${coord.rotY}deg) rotateX(${coord.rotX}deg) rotateZ(${coord.rotate}deg)`,
-                  transformStyle: "preserve-3d",
-                }}
-                className="group relative cursor-pointer select-none will-change-transform active:scale-95"
-              >
-                {/* Physical VHS Mini Sleeve Poster (Option 3: Analog Plastic Gloss Sheen, zero physical scale) */}
-                <div
-                  className="relative w-[78px] sm:w-[98px] md:w-[118px] lg:w-[136px] aspect-[130/196] bg-[#141210] rounded-xs border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]"
-                >
-                  <img
-                    src={`/tapes/${tape.id}-front.webp?v=${tape.wearSeed}`}
-                    alt={tape.title}
-                    className="w-full h-full object-cover rounded-xs pointer-events-none transition-[filter] duration-300 contrast-105 brightness-95 group-hover:contrast-115 group-hover:brightness-105"
-                  />
-
-                  {/* 1. Base Subtle Ambient Sheen */}
-                  <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/10 pointer-events-none" />
-
-                  {/* 2. Analog Physical Plastic Gloss Reflection (Sweeps across on hover) */}
-                  <div
-                    className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-white/30 pointer-events-none transition-opacity duration-300 opacity-0 group-hover:opacity-100"
-                    style={{ mixBlendMode: "overlay" }}
-                  />
-
-                  {/* 3. Shard Play Tag Overlay */}
-                  <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between text-[8px] font-mono tracking-wider">
-                    <span className="font-bold text-white/70 group-hover:text-white group-hover:phosphor-glow transition-colors duration-200">
-                      {tape.code}
-                    </span>
-                    <span className="font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      PLAY ↗
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </FloatingElement>
-          );
-        })}
-      </Floating>
+      {/* 2. 3D FLOATING PARALLAX VOID (Memoized so shard hover never re-renders the 10-element void) */}
+      <ArchiveVoid
+        filter={filter}
+        onSelectProject={onSelectProject}
+        onHoverChange={handleHoverChange}
+      />
 
       {/* 3. SUBTLE CRT SCANLINE VIGNETTE OVERLAY */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/60 via-transparent to-black/60 z-20" />

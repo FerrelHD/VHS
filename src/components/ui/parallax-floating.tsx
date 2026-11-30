@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
 } from "react";
@@ -47,6 +48,8 @@ const Floating = ({
     >()
   );
   const mousePositionRef = useMousePositionRef(containerRef);
+  const lastMouseRef = useRef({ x: 0, y: 0 });
+  const settledRef = useRef(true);
 
   const registerElement = useCallback(
     (id: string, element: HTMLDivElement, depth: number) => {
@@ -57,6 +60,7 @@ const Floating = ({
         depth,
         currentPosition: existing ? existing.currentPosition : { x: 0, y: 0 },
       });
+      settledRef.current = false;
     },
     []
   );
@@ -65,27 +69,42 @@ const Floating = ({
     elementsMap.current.delete(id);
   }, []);
 
-  useAnimationFrame(() => {
+  useAnimationFrame((_time, delta) => {
     if (!containerRef.current) return;
+
+    const mx = mousePositionRef.current.x;
+    const my = mousePositionRef.current.y;
+
+    // O(1) idle sleep when mouse is stationary and all elements have settled
+    if (settledRef.current && mx === lastMouseRef.current.x && my === lastMouseRef.current.y) {
+      return;
+    }
+
+    lastMouseRef.current.x = mx;
+    lastMouseRef.current.y = my;
+
+    // Frame-rate independent easing normalized to 60Hz reference
+    const dtSeconds = Math.min(0.1, Math.max(0.001, delta / 1000));
+    const alpha = 1 - Math.pow(1 - easingFactor, dtSeconds * 60);
+    let anyMoved = false;
 
     elementsMap.current.forEach((data) => {
       const strength = (data.depth * sensitivity) / 20;
+      const newTargetX = mx * strength;
+      const newTargetY = my * strength;
 
-      // Calculate new target position
-      const newTargetX = mousePositionRef.current.x * strength;
-      const newTargetY = mousePositionRef.current.y * strength;
-
-      // Check if we need to update
       const dx = newTargetX - data.currentPosition.x;
       const dy = newTargetY - data.currentPosition.y;
 
-      // Idle sleep optimization: Only update and write to DOM if position is actively moving (> 0.05px)
       if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
-        data.currentPosition.x += dx * easingFactor;
-        data.currentPosition.y += dy * easingFactor;
+        data.currentPosition.x += dx * alpha;
+        data.currentPosition.y += dy * alpha;
         data.element.style.transform = `translate3d(${data.currentPosition.x.toFixed(2)}px, ${data.currentPosition.y.toFixed(2)}px, 0)`;
+        anyMoved = true;
       }
     });
+
+    settledRef.current = !anyMoved;
   });
 
   const contextValue = useMemo(
@@ -122,7 +141,7 @@ export const FloatingElement = ({
   ...props
 }: FloatingElementProps) => {
   const elementRef = useRef<HTMLDivElement>(null);
-  const idRef = useRef(Math.random().toString(36).substring(7));
+  const id = useId();
   const context = useContext(FloatingContext);
 
   const registerElement = context?.registerElement;
@@ -132,10 +151,10 @@ export const FloatingElement = ({
     if (!elementRef.current || !registerElement || !unregisterElement) return;
 
     const nonNullDepth = depth ?? 0.01;
-    registerElement(idRef.current, elementRef.current, nonNullDepth);
+    registerElement(id, elementRef.current, nonNullDepth);
 
-    return () => unregisterElement(idRef.current);
-  }, [depth, registerElement, unregisterElement]);
+    return () => unregisterElement(id);
+  }, [depth, id, registerElement, unregisterElement]);
 
   return (
     <div
