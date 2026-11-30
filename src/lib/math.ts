@@ -31,46 +31,10 @@ export function onArc(offset: number, arcRadius = VHS_METRICS.ARC_RADIUS) {
 }
 
 /**
- * Inverts barrel distortion for mouse/touch raycasting.
- */
-export function unbendPoint(
-  screenX: number,
-  screenY: number,
-  rect: DOMRect,
-  k = CRT_CONSTANTS.K
-) {
-  const cx = rect.width / 2;
-  const cy = rect.height / 2;
-  const nx = (screenX - rect.left - cx) / cx;
-  const ny = (screenY - rect.top - cy) / cy;
-  return {
-    x: rect.left + cx + nx * (1 + k * ny * ny) * cx,
-    y: rect.top + cy + ny * (1 + k * nx * nx) * cy,
-  };
-}
-
-/**
  * Exponential decay spring physics.
  */
 export function expDecay(current: number, target: number, speed: number, dt: number): number {
   return target + (current - target) * Math.exp(-speed * dt);
-}
-
-/**
- * Critically-damped spring integrator for ultra-smooth physical settling without oscillation.
- */
-export function springTo(
-  current: number,
-  velocity: number,
-  target: number,
-  dt: number,
-  stiffness = 180,
-  damping = 26
-): { position: number; velocity: number } {
-  const force = -stiffness * (current - target) - damping * velocity;
-  const nextVelocity = velocity + force * dt;
-  const nextPosition = current + nextVelocity * dt;
-  return { position: nextPosition, velocity: nextVelocity };
 }
 
 /**
