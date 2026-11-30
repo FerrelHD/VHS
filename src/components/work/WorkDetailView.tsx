@@ -213,9 +213,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onBack();
-      } else if (e.key === "ArrowRight") {
+      if (e.key === "ArrowRight") {
         e.preventDefault();
         addScroll(450);
       } else if (e.key === "ArrowLeft") {
@@ -248,7 +246,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
       window.removeEventListener("keydown", onKeyDown);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [onBack]);
+  }, [tape.id]);
 
   const archetype = getSleeveArchetype(tape);
   const archetypeAccent =
@@ -610,7 +608,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
             {/* Physical VHS Sleeve Poster */}
             <div className="relative w-[190px] sm:w-[220px] aspect-[130/196] rounded-xs overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.8)] border border-crt-phosphor/40 transition-all duration-500 group-hover:scale-105 group-hover:border-white group-hover:shadow-[0_0_35px_rgba(236,233,225,0.4)]">
               <img
-                src={`/tapes/${nextTape.id}-front.webp`}
+                src={`/tapes/${nextTape.id}-front.webp?v=${nextTape.wearSeed}`}
                 alt={nextTape.title}
                 loading="lazy"
                 decoding="async"
