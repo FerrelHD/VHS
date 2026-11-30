@@ -147,7 +147,7 @@ function TapeCarousel({
           tape={tape}
           index={idx}
           isSelected={idx === currentIndex}
-          onSelect={() => onSelectTape(idx)}
+          onSelect={onSelectTape}
           stateRef={sharedStateRef}
         />
       ))}

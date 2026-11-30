@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { TapeProject, TAPE_PROJECTS } from "@/data/tapes";
@@ -18,7 +18,7 @@ interface TapeMeshProps {
   tape: TapeProject;
   index: number;
   isSelected: boolean;
-  onSelect: () => void;
+  onSelect: (index: number) => void;
   stateRef: React.RefObject<CarouselSharedState>;
 }
 
@@ -122,11 +122,19 @@ function getSharedCassetteMaterials(): THREE.Material[] {
   return sharedCassetteMaterials;
 }
 
-export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMeshProps) {
+export const TapeMesh = memo(function TapeMesh({
+  tape,
+  index,
+  isSelected,
+  onSelect,
+  stateRef,
+}: TapeMeshProps) {
   const groupRef = useRef<THREE.Group | null>(null);
   const cassetteMeshRef = useRef<THREE.Mesh | null>(null);
   const sleeveMeshRef = useRef<THREE.Mesh | null>(null);
   const currentPeekRef = useRef(isSelected ? VHS_METRICS.PEEK : VHS_METRICS.PEEK_IDLE);
+  const lastPeekRef = useRef(currentPeekRef.current);
+  const lastShadeRef = useRef(-1);
 
   // Dynamic front cover material reference for phosphor lighting adjustments
   const frontMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
@@ -173,6 +181,7 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
 
     frontMatRef.current = frontMat;
     spineMatRef.current = spineMat;
+    lastShadeRef.current = -1;
     sleeveMesh.material = [
       spineMat, // +x (right spine)
       spineMat, // -x (left spine)
@@ -251,27 +260,26 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
     const shouldPeek = isSelected && easeM > 0.65;
     const targetPeek = shouldPeek ? VHS_METRICS.PEEK : VHS_METRICS.PEEK_IDLE;
     currentPeekRef.current += (targetPeek - currentPeekRef.current) * (1 - Math.exp(-9 * dt));
-    cassette.position.y = currentPeekRef.current;
+    if (Math.abs(currentPeekRef.current - lastPeekRef.current) > 0.01) {
+      cassette.position.y = currentPeekRef.current;
+      lastPeekRef.current = currentPeekRef.current;
+    }
     cassette.visible = isSelected || currentPeekRef.current > 0.5;
 
     // 6. Dynamic Phosphor Smoothstep Lighting Falloff & Entrance Fade-In
     const litFactor = Math.max(0, 1 - distUnits / 1.75);
     const lit = litFactor * litFactor * (3 - 2 * litFactor) * easeM;
     const ambientFade = Math.min(1, easeM * 2.5); // Fades in smoothly from deep shadows
+    const shade = 0.25 * ambientFade + 0.75 * lit;
 
-    if (frontMatRef.current) {
-      frontMatRef.current.color.setRGB(
-        0.25 * ambientFade + 0.75 * lit,
-        0.25 * ambientFade + 0.75 * lit,
-        0.25 * ambientFade + 0.75 * lit
-      );
-    }
-    if (spineMatRef.current) {
-      spineMatRef.current.color.setRGB(
-        0.25 * ambientFade + 0.75 * lit,
-        0.25 * ambientFade + 0.75 * lit,
-        0.25 * ambientFade + 0.75 * lit
-      );
+    if (Math.abs(shade - lastShadeRef.current) > 0.002) {
+      lastShadeRef.current = shade;
+      if (frontMatRef.current) {
+        frontMatRef.current.color.setRGB(shade, shade, shade);
+      }
+      if (spineMatRef.current) {
+        spineMatRef.current.color.setRGB(shade, shade, shade);
+      }
     }
   });
 
@@ -280,7 +288,7 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
       ref={groupRef}
       onClick={(e) => {
         e.stopPropagation();
-        onSelect();
+        onSelect(index);
       }}
     >
       {/* 1. Inner VHS Cassette (Slides out smoothly when selected, hidden when idle) */}
@@ -299,4 +307,4 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
       />
     </group>
   );
-}
+});
