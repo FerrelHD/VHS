@@ -16,6 +16,7 @@ interface ParallaxItem {
   el: HTMLElement;
   left: number;
   at: number;
+  hasTransform: boolean;
 }
 
 /**
@@ -51,18 +52,30 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
     let dragDist = 0;
     let pointerData: { x: number; y: number; t: number; v: number } | null = null;
     let parallaxItems: ParallaxItem[] = [];
+    let isMobile = window.innerWidth <= 1024;
+    let viewW = wrapper.clientWidth;
+    let maxDisplacement = 0.06 * viewW;
 
     const EASE = 14;
 
     const measureLayout = () => {
       if (!wrapper || !track) return;
-      const isMobile = window.innerWidth <= 1024;
+      isMobile = window.innerWidth <= 1024;
+      viewW = wrapper.clientWidth;
+      maxDisplacement = 0.06 * viewW;
+
       if (isMobile) {
         track.style.transform = "";
+        for (const item of parallaxItems) {
+          if (item.hasTransform) {
+            item.el.style.transform = "";
+            item.hasTransform = false;
+          }
+        }
         return;
       }
 
-      maxScroll = Math.max(0, track.scrollWidth - wrapper.clientWidth);
+      maxScroll = Math.max(0, track.scrollWidth - viewW);
       targetScroll = Math.max(0, Math.min(maxScroll, targetScroll));
       currentScroll = Math.max(0, Math.min(maxScroll, currentScroll));
 
@@ -74,6 +87,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
           el,
           left: el.offsetLeft + (el.parentElement === track ? 0 : el.parentElement?.offsetLeft || 0),
           at: currentScroll,
+          hasTransform: false,
         };
       });
 
@@ -81,18 +95,12 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
     };
 
     const renderPosition = () => {
-      if (!track) return;
-      if (window.innerWidth <= 1024) {
-        track.style.transform = "";
-        return;
-      }
+      if (!track || isMobile) return;
       track.style.transform = `translate3d(${-currentScroll.toFixed(1)}px, 0, 0)`;
     };
 
     const updateParallax = (dt: number): boolean => {
-      if (window.innerWidth <= 1024) return false;
-      const viewW = wrapper.clientWidth;
-      const maxDisplacement = 0.06 * viewW;
+      if (isMobile || maxDisplacement <= 0) return false;
       let hasActiveSpring = false;
 
       for (const item of parallaxItems) {
@@ -101,13 +109,24 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
         if (Math.abs(currentScroll - item.at) < 0.5) {
           item.at = currentScroll;
-        } else {
-          hasActiveSpring = true;
+          if (item.hasTransform) {
+            item.el.style.transform = "";
+            item.hasTransform = false;
+          }
+          continue;
         }
+
+        hasActiveSpring = true;
 
         // Hyperbolic tangent elastic cushioning (Arc Marumo authentic)
         const lag = maxDisplacement * Math.tanh(((currentScroll - item.at) * 0.2) / maxDisplacement);
-        item.el.style.transform = Math.abs(lag) >= 0.1 ? `translate3d(${lag.toFixed(1)}px, 0, 0)` : "";
+        if (Math.abs(lag) >= 0.1) {
+          item.el.style.transform = `translate3d(${lag.toFixed(1)}px, 0, 0)`;
+          item.hasTransform = true;
+        } else if (item.hasTransform) {
+          item.el.style.transform = "";
+          item.hasTransform = false;
+        }
       }
 
       return hasActiveSpring;
@@ -159,7 +178,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
     // Unified wheel listener (both vertical wheel and horizontal trackpad)
     const onWheel = (e: WheelEvent) => {
-      if (window.innerWidth <= 1024) return;
+      if (isMobile) return;
       e.preventDefault();
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       const mult = e.deltaMode === 1 ? 16 : 1;
@@ -168,7 +187,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
     // Pointer drag physics
     const onPointerDown = (e: PointerEvent) => {
-      if (window.innerWidth <= 1024 || e.button > 0) return;
+      if (isMobile || e.button > 0) return;
       velocity = 0;
       isPointerDown = true;
       dragDist = 0;
