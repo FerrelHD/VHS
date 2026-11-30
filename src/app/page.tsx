@@ -122,13 +122,11 @@ export default function Home() {
     transitionToView("work");
   }, [transitionToView]);
 
-  // Keyboard shortcut: Space or Enter opens active project if in carousel
+  // Keyboard shortcut: Escape returns to carousel deck from sub-views
   useEffect(() => {
+    if (activeView === "deck") return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeView === "deck" && (e.key === "Enter" || e.key === " ")) {
-        e.preventDefault();
-        transitionToView("work");
-      } else if (activeView !== "deck" && e.key === "Escape") {
+      if (e.key === "Escape") {
         transitionToView("deck");
       }
     };

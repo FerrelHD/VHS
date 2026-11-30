@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, CSSProperties } from "react";
+import { useRef, useState, CSSProperties } from "react";
 import { motion } from "motion/react";
 import { TAPE_PROJECTS, ARCHIVE_CATEGORIES, ArchiveCategoryFilter } from "@/data/tapes";
 import { audio } from "@/lib/audio";
@@ -38,16 +38,6 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
 
   // Apply authentic CRT barrel distortion curvature
   useCrtBend(0.09, containerRef);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onBack();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onBack]);
 
   const activeCount =
     filter === "all"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { N54_HEADLINES, N54_BULLETINS, NewsBulletin } from "@/data/news";
 import { audio } from "@/lib/audio";
 import { useCrtBend } from "@/lib/useCrtBend";
@@ -21,16 +21,6 @@ export function NewsView({ onBack }: NewsViewProps) {
 
   // Apply authentic CRT curvature
   useCrtBend(0.09, containerRef);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onBack();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onBack]);
 
   return (
     <div

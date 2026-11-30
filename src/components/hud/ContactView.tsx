@@ -397,16 +397,6 @@ export function ContactView({ onBack }: ContactViewProps) {
   // Apply authentic CRT barrel distortion curvature
   useCrtBend(0.09, containerRef);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onBack();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onBack]);
-
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     if (window.innerWidth <= 1024) return;
     const { innerWidth, innerHeight } = window;

@@ -25,6 +25,7 @@ function TapeCarousel({
   onSelectTape,
   onSlotCrossed,
   intro = true,
+  active = true,
   mouseRef,
   isDraggingRef,
   onCardsEntered,
@@ -35,6 +36,7 @@ function TapeCarousel({
   onSelectTape: (index: number) => void;
   onSlotCrossed?: (index: number) => void;
   intro?: boolean;
+  active?: boolean;
   mouseRef: React.RefObject<{ x: number; y: number }>;
   isDraggingRef: React.RefObject<boolean>;
   onCardsEntered?: () => void;
@@ -53,6 +55,13 @@ function TapeCarousel({
   const lastSlotRef = useRef(currentIndex);
   const stillStartTimeRef = useRef(performance.now());
   const isIdleSignaledRef = useRef(false);
+
+  // Keep slot tracker aligned when index changes externally while deck is inactive
+  useEffect(() => {
+    if (!active) {
+      lastSlotRef.current = currentIndex;
+    }
+  }, [active, currentIndex]);
 
   useFrame((_, delta) => {
     const dt = Math.min(0.1, delta);
@@ -181,11 +190,13 @@ export function TapeDeck({
   const targetOffsetRef = useRef(currentIndex * VHS_METRICS.SLOT_SPACING);
   const isDraggingRef = useRef(false);
   const dragStartRef = useRef({ x: 0, time: 0, offset: 0 });
+  const dragDistanceRef = useRef(0);
   const dragVelocityRef = useRef(0);
   const lastXRef = useRef(0);
   const lastTimeRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const wheelLockRef = useRef(false);
+  const wheelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mouseRef = useRef({ x: 0, y: 0 });
   const [isIdle, setIsIdle] = useState(false);
 
@@ -200,6 +211,12 @@ export function TapeDeck({
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  useEffect(() => {
+    return () => {
+      if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+    };
+  }, []);
 
   const snapToSlot = useCallback(
     (slot: number) => {
@@ -229,22 +246,28 @@ export function TapeDeck({
   }, [currentIndex, wakeUp]);
 
   useEffect(() => {
-    wakeUp();
-  }, [intro, wakeUp]);
+    if (active) wakeUp();
+  }, [intro, active, wakeUp]);
 
-  // Keyboard navigation (Endless Left / Right)
+  // Keyboard navigation (Endless Left / Right, only when deck is active)
   useEffect(() => {
+    if (!active) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      wakeUp();
+      const target = e.target as HTMLElement | null;
+      const isInteractive = Boolean(target?.closest("button, a, input, select, textarea"));
+
       if (e.key === "ArrowLeft") {
         e.preventDefault();
+        wakeUp();
         const currentSlot = Math.round(targetOffsetRef.current / VHS_METRICS.SLOT_SPACING);
         snapToSlot(currentSlot - 1);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
+        wakeUp();
         const currentSlot = Math.round(targetOffsetRef.current / VHS_METRICS.SLOT_SPACING);
         snapToSlot(currentSlot + 1);
-      } else if (e.key === "Enter" || e.key === " ") {
+      } else if ((e.key === "Enter" || e.key === " ") && !isInteractive) {
         e.preventDefault();
         onOpenProject(TAPE_PROJECTS[currentIndex]);
       }
@@ -252,7 +275,7 @@ export function TapeDeck({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentIndex, snapToSlot, onOpenProject, wakeUp]);
+  }, [active, currentIndex, snapToSlot, onOpenProject, wakeUp]);
 
   // Mouse Wheel navigation on the 3D Carousel (Infinite Looping)
   const handleWheel = (e: React.WheelEvent) => {
@@ -269,7 +292,8 @@ export function TapeDeck({
       snapToSlot(currentSlot - 1);
     }
 
-    setTimeout(() => {
+    if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
+    wheelTimerRef.current = setTimeout(() => {
       wheelLockRef.current = false;
     }, 240);
   };
@@ -279,6 +303,7 @@ export function TapeDeck({
     wakeUp();
     const now = performance.now();
     isDraggingRef.current = true;
+    dragDistanceRef.current = 0;
     dragStartRef.current = {
       x: e.clientX,
       time: now,
@@ -287,7 +312,11 @@ export function TapeDeck({
     lastXRef.current = e.clientX;
     lastTimeRef.current = now;
     dragVelocityRef.current = 0;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      containerRef.current?.setPointerCapture(e.pointerId);
+    } catch {
+      // Pointer capture unsupported or unavailable
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -306,6 +335,7 @@ export function TapeDeck({
     const now = performance.now();
     const dt = Math.max(1, now - lastTimeRef.current);
     const dx = e.clientX - lastXRef.current;
+    dragDistanceRef.current += Math.abs(dx);
     lastXRef.current = e.clientX;
     lastTimeRef.current = now;
 
@@ -321,7 +351,13 @@ export function TapeDeck({
     wakeUp();
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
-    (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+    try {
+      if (containerRef.current?.hasPointerCapture(e.pointerId)) {
+        containerRef.current.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Capture already released
+    }
 
     // Apply luxurious momentum fling based on release speed (Arc Marumo physics)
     const fling = Math.max(-3600, Math.min(3600, dragVelocityRef.current * 0.26));
@@ -332,6 +368,7 @@ export function TapeDeck({
 
   const handleSelectTape = useCallback(
     (idx: number) => {
+      if (dragDistanceRef.current > 6) return;
       wakeUp();
       const N = TAPE_PROJECTS.length;
       const currentSlot = Math.round(targetOffsetRef.current / VHS_METRICS.SLOT_SPACING);
@@ -383,6 +420,7 @@ export function TapeDeck({
           targetOffsetRef={targetOffsetRef}
           currentIndex={currentIndex}
           intro={intro}
+          active={active}
           mouseRef={mouseRef}
           isDraggingRef={isDraggingRef}
           onSelectTape={handleSelectTape}
