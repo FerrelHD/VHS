@@ -93,19 +93,22 @@ export function VhsLoader({ ready = false, onDone, onStartOut }: VhsLoaderProps)
         <span className="font-mono tabular-nums font-bold">{percent}</span>
       </div>
 
-      {/* Retro Ticks & Dashes Progress Bar */}
+      {/* Retro Ticks & Dashes Progress Bar (Compositor-only clip-path + translate3d, zero layout reflow) */}
       <div
-        className="w-full h-3 sm:h-3.5 flex items-center overflow-hidden"
+        className="relative w-full h-3 sm:h-3.5 overflow-hidden"
         aria-hidden="true"
       >
-        {/* Active Progress Ticks (Vertical stripes expanding to right) */}
+        {/* Active Progress Ticks (Vertical stripes clipped cleanly from right) */}
         <div
-          className="vhs-loader-ticks h-full transition-[width] duration-75 ease-out shrink-0"
-          style={{ width: `${percent}%` }}
+          className="vhs-loader-ticks absolute inset-0 transition-[clip-path] duration-75 ease-out"
+          style={{ clipPath: `inset(0 ${100 - percent}% 0 0)` }}
         />
 
         {/* Inactive Dashed Track */}
-        <div className="vhs-loader-dashes h-[2px] flex-1 ml-1.5 opacity-40 shrink-0" />
+        <div
+          className="vhs-loader-dashes absolute left-0 right-0 top-1/2 h-[2px] ml-1.5 opacity-40 transition-transform duration-75 ease-out"
+          style={{ transform: `translate3d(${percent}%, -50%, 0)` }}
+        />
       </div>
     </div>
   );

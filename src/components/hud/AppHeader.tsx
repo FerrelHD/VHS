@@ -16,14 +16,13 @@ interface AppHeaderProps {
   intro?: boolean;
 }
 
-export function AppHeader({
-  activeView,
-  onHomeClick,
-  onArchiveClick,
-  onNewsClick,
-  onContactClick,
-  intro = true,
-}: AppHeaderProps) {
+function formatTimecode(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `00:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+}
+
+function Timecode() {
   const [seconds, setSeconds] = useState(724); // Starting around 00:12:04 like reference
 
   useEffect(() => {
@@ -33,12 +32,21 @@ export function AppHeader({
     return () => clearInterval(timer);
   }, []);
 
-  const formatTimecode = (sec: number) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `00:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-  };
+  return (
+    <span className="text-crt-phosphor/60 tracking-widest tabular-nums select-none whitespace-nowrap text-[clamp(13px,1.2vw,17px)]">
+      {formatTimecode(seconds)}
+    </span>
+  );
+}
 
+export function AppHeader({
+  activeView,
+  onHomeClick,
+  onArchiveClick,
+  onNewsClick,
+  onContactClick,
+  intro = true,
+}: AppHeaderProps) {
   const isHomeActive = activeView === "deck" || activeView === "work";
   const isArchiveActive = activeView === "archive";
   const isNewsActive = activeView === "news";
@@ -76,9 +84,7 @@ export function AppHeader({
         </Reveal>
 
         <Reveal on={intro} i={2} inline className="hidden md:inline-flex">
-          <span className="text-crt-phosphor/60 tracking-widest tabular-nums select-none whitespace-nowrap text-[clamp(13px,1.2vw,17px)]">
-            {formatTimecode(seconds)}
-          </span>
+          <Timecode />
         </Reveal>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BwToggle } from "./BwToggle";
 import { AudioToggle } from "./AudioToggle";
 import { audio } from "@/lib/audio";
@@ -8,35 +8,54 @@ import { Reveal } from "./Reveal";
 
 const MY_EMAIL = "ferrelrashad15@gmail.com";
 
-interface AppFooterProps {
-  intro?: boolean;
+const WIB_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+function formatWibTime(): string {
+  try {
+    return `${WIB_FORMATTER.format(new Date())} WIB`;
+  } catch {
+    return "13:00 WIB";
+  }
 }
 
-export function AppFooter({ intro = true }: AppFooterProps) {
+function WibClock() {
   const [timeStr, setTimeStr] = useState("13:00 WIB");
-  const [copied, setCopied] = useState(false);
 
-  // Dynamic real-time clock in WIB (UTC+7)
   useEffect(() => {
     const updateTime = () => {
-      try {
-        const now = new Date();
-        const options: Intl.DateTimeFormatOptions = {
-          timeZone: "Asia/Jakarta",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        };
-        const formatted = new Intl.DateTimeFormat("en-US", options).format(now);
-        setTimeStr(`${formatted} WIB`);
-      } catch {
-        setTimeStr("13:00 WIB");
-      }
+      const next = formatWibTime();
+      setTimeStr((prev) => (prev === next ? prev : next));
     };
 
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <span className="text-crt-phosphor/70 tracking-widest whitespace-nowrap">
+      {timeStr}
+    </span>
+  );
+}
+
+interface AppFooterProps {
+  intro?: boolean;
+}
+
+export function AppFooter({ intro = true }: AppFooterProps) {
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
   const handleCopyEmail = () => {
@@ -45,7 +64,8 @@ export function AppFooter({ intro = true }: AppFooterProps) {
       navigator.clipboard.writeText(MY_EMAIL).catch(() => {});
     }
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -53,9 +73,7 @@ export function AppFooter({ intro = true }: AppFooterProps) {
       {/* 1. Left: Local Timezone Clock & B&W Mode Switch (Adaptive gap) */}
       <div className="flex items-center gap-[clamp(12px,2.5vw,36px)] pointer-events-auto">
         <Reveal on={intro} i={3} inline>
-          <span className="text-crt-phosphor/70 tracking-widest whitespace-nowrap">
-            {timeStr}
-          </span>
+          <WibClock />
         </Reveal>
         <Reveal on={intro} i={4} inline>
           <BwToggle />
