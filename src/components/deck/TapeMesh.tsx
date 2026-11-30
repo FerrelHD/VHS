@@ -53,6 +53,7 @@ const SHARED_TAPE_GEOMETRY = new THREE.BoxGeometry(
   VHS_METRICS.TAPE.h,
   VHS_METRICS.TAPE.t
 );
+const EMPTY_SLEEVE_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
 
 // 2. Singleton Cassette Materials & Textures (4 WebGL textures total instead of 40)
 let sharedCassetteMaterials: THREE.Material[] | null = null;
@@ -124,50 +125,37 @@ function getSharedCassetteMaterials(): THREE.Material[] {
 export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMeshProps) {
   const groupRef = useRef<THREE.Group | null>(null);
   const cassetteMeshRef = useRef<THREE.Mesh | null>(null);
+  const sleeveMeshRef = useRef<THREE.Mesh | null>(null);
   const currentPeekRef = useRef(isSelected ? VHS_METRICS.PEEK : VHS_METRICS.PEEK_IDLE);
 
   // Dynamic front cover material reference for phosphor lighting adjustments
   const frontMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const spineMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
-  // 1. Load handcrafted sleeve textures (Front poster and spine)
-  const { frontTexture, spineTexture } = useMemo(() => {
-    if (typeof window === "undefined") {
-      const empty = new THREE.Texture();
-      return { frontTexture: empty, spineTexture: empty };
-    }
-    const loader = new THREE.TextureLoader();
-
-    const v = tape.wearSeed || 1;
-    const front = loader.load(`/tapes/${tape.id}-front.webp?v=${v}`);
-    front.colorSpace = THREE.SRGBColorSpace;
-    front.anisotropy = 4;
-    front.minFilter = THREE.LinearMipmapLinearFilter;
-    front.magFilter = THREE.LinearFilter;
-    front.generateMipmaps = true;
-
-    const spine = loader.load(`/tapes/${tape.id}-spine.webp?v=${v}`);
-    spine.colorSpace = THREE.SRGBColorSpace;
-    spine.anisotropy = 4;
-    spine.minFilter = THREE.LinearMipmapLinearFilter;
-    spine.magFilter = THREE.LinearFilter;
-    spine.generateMipmaps = true;
-
-    return { frontTexture: front, spineTexture: spine };
-  }, [tape.id, tape.wearSeed]);
-
+  // Load sleeve textures and build materials inside useEffect for React StrictMode safety and clean disposal
   useEffect(() => {
-    return () => {
-      frontTexture.dispose();
-      spineTexture.dispose();
-    };
-  }, [frontTexture, spineTexture]);
+    const sleeveMesh = sleeveMeshRef.current;
+    if (!sleeveMesh) return;
 
-  // 2. Sleeve materials
-  const sleeveMaterials = useMemo(() => {
-    const baseColor = new THREE.Color(tape.color);
+    const loader = new THREE.TextureLoader();
+    const v = tape.wearSeed || 1;
+
+    const frontTexture = loader.load(`/tapes/${tape.id}-front.webp?v=${v}`);
+    frontTexture.colorSpace = THREE.SRGBColorSpace;
+    frontTexture.anisotropy = 4;
+    frontTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    frontTexture.magFilter = THREE.LinearFilter;
+    frontTexture.generateMipmaps = true;
+
+    const spineTexture = loader.load(`/tapes/${tape.id}-spine.webp?v=${v}`);
+    spineTexture.colorSpace = THREE.SRGBColorSpace;
+    spineTexture.anisotropy = 4;
+    spineTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    spineTexture.magFilter = THREE.LinearFilter;
+    spineTexture.generateMipmaps = true;
+
     const sideMat = new THREE.MeshStandardMaterial({
-      color: baseColor,
+      color: new THREE.Color(tape.color),
       roughness: 0.85,
     });
     const spineMat = new THREE.MeshStandardMaterial({
@@ -185,8 +173,7 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
 
     frontMatRef.current = frontMat;
     spineMatRef.current = spineMat;
-
-    return [
+    sleeveMesh.material = [
       spineMat, // +x (right spine)
       spineMat, // -x (left spine)
       topMat,   // +y (top hollow opening)
@@ -194,7 +181,19 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
       frontMat, // +z (front cover)
       frontMat, // -z (back cover)
     ];
-  }, [tape.color, frontTexture, spineTexture]);
+
+    return () => {
+      frontMatRef.current = null;
+      spineMatRef.current = null;
+      sleeveMesh.material = EMPTY_SLEEVE_MATERIAL;
+      frontTexture.dispose();
+      spineTexture.dispose();
+      sideMat.dispose();
+      spineMat.dispose();
+      frontMat.dispose();
+      topMat.dispose();
+    };
+  }, [tape.id, tape.wearSeed, tape.color]);
 
   // 3. Shared Cassette Body Materials (Singleton reference)
   const cassetteMaterials = useMemo(() => {
@@ -294,8 +293,9 @@ export function TapeMesh({ tape, index, isSelected, onSelect, stateRef }: TapeMe
 
       {/* 2. Outer Cardboard Sleeve (Vertical Portrait) */}
       <mesh
+        ref={sleeveMeshRef}
         geometry={SHARED_CASE_GEOMETRY}
-        material={sleeveMaterials}
+        material={EMPTY_SLEEVE_MATERIAL}
       />
     </group>
   );
