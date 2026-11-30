@@ -12,6 +12,7 @@ interface DisplaceableLine {
   el: HTMLElement;
   side: "left" | "right";
   initialTop: number;
+  displaced: boolean;
 }
 
 // Tuned production values for Cyberpunk: Edgerunners credits reel
@@ -21,7 +22,6 @@ const FINAL_SCALE = 1.05;
 const BASE_COL_GAP = 34;
 const REPULSION_PUSH = 132;
 const REPULSION_RADIUS = 210;
-const HEADLINE_PADDING = 175;
 
 /**
  * Single complete set of Cyberpunk: Edgerunners Production Credits.
@@ -422,12 +422,20 @@ export function ContactView({ onBack }: ContactViewProps) {
     let hasCompletedIntro = false;
     let lastTime = performance.now();
     let isPointerDown = false;
-    let pointerStartY = 0;
     let pointerLastY = 0;
     let pointerLastTime = 0;
     let dragDist = 0;
     let rafId = 0;
     let lines: DisplaceableLine[] = [];
+
+    // Cached viewport/layout metrics (updated only on mount/resize)
+    let enableRepulsion = window.innerWidth > 768;
+    let topAnchor = INITIAL_TOP;
+    let baseTapeHeight = 331;
+    let initialScale = INITIAL_SCALE;
+    let finalScale = FINAL_SCALE;
+    let scrollThreshold = 360;
+    let targetCenterShift = 0;
 
     const EASE = 13;
 
@@ -435,9 +443,27 @@ export function ContactView({ onBack }: ContactViewProps) {
       if (!container || !reel || !setARef.current) return;
       loopHeight = setARef.current.offsetHeight;
 
+      const vw = window.innerWidth;
+      const isDesktop = vw > 640;
+      enableRepulsion = vw > 768;
+      topAnchor = isDesktop ? INITIAL_TOP : 70;
+      baseTapeHeight = isDesktop ? 331 : 286;
+      initialScale = isDesktop ? INITIAL_SCALE : 0.36;
+      finalScale = isDesktop ? FINAL_SCALE : 0.72;
+      scrollThreshold = isDesktop ? 360 : 280;
+      targetCenterShift = Math.max(
+        0,
+        container.clientHeight / 2 - topAnchor - (baseTapeHeight * finalScale) / 2
+      );
+
+      if (tape) {
+        tape.style.top = `${topAnchor}px`;
+      }
+
       // Cache all displaceable lines across both duplicated sets
       const elements = Array.from(reel.querySelectorAll<HTMLElement>("[data-displace]"));
       lines = elements.map((el) => {
+        el.style.transform = "";
         let top = 0;
         let curr: HTMLElement | null = el;
         while (curr && curr !== reel) {
@@ -448,6 +474,7 @@ export function ContactView({ onBack }: ContactViewProps) {
           el,
           side: (el.getAttribute("data-displace") as "left" | "right") || "left",
           initialTop: top + el.offsetHeight / 2,
+          displaced: false,
         };
       });
 
@@ -466,12 +493,6 @@ export function ContactView({ onBack }: ContactViewProps) {
       reel.style.transform = `translate3d(0, ${-currentY.toFixed(1)}px, 0)`;
 
       // 2. Dynamic Tape Position & Scale (Option A: stays locked in center after intro)
-      const isDesktop = window.innerWidth > 640;
-      const topAnchor = isDesktop ? INITIAL_TOP : 70;
-      const baseTapeHeight = isDesktop ? 331 : 286;
-      const centerY = container.clientHeight / 2;
-
-      const scrollThreshold = isDesktop ? 360 : 280;
       if (!hasCompletedIntro && currentY >= scrollThreshold) {
         hasCompletedIntro = true;
       }
@@ -480,14 +501,8 @@ export function ContactView({ onBack }: ContactViewProps) {
         ? 1
         : Math.min(1, Math.max(0, currentY / scrollThreshold));
 
-      const initialScale = isDesktop ? INITIAL_SCALE : 0.36;
-      const finalScale = isDesktop ? FINAL_SCALE : 0.72;
       const ease = 1 - Math.pow(1 - tapeProgress, 3);
       const tapeScale = initialScale + ease * (finalScale - initialScale);
-      const targetCenterShift = Math.max(
-        0,
-        centerY - topAnchor - (baseTapeHeight * finalScale) / 2
-      );
       const dy = targetCenterShift * ease;
       const tapeScreenY = topAnchor + (baseTapeHeight * tapeScale) / 2 + dy;
 
@@ -508,7 +523,6 @@ export function ContactView({ onBack }: ContactViewProps) {
         const spinY = totalScrollY * 0.24 + mouseRef.current.x * 6;
         const tiltX = -mouseRef.current.y * 5;
 
-        tape.style.top = `${topAnchor}px`;
         tape.style.transform = `translate3d(-50%, ${dy.toFixed(
           1
         )}px, 0) perspective(1200px) rotateY(${spinY.toFixed(2)}deg) rotateX(${tiltX.toFixed(
@@ -517,29 +531,30 @@ export function ContactView({ onBack }: ContactViewProps) {
       }
 
       // 3. Dynamic Obstacle Repulsion ("Teks Minggir")
-      if (window.innerWidth > 768) {
+      if (enableRepulsion) {
         const radius = (REPULSION_RADIUS / 1.05) * tapeScale;
         const maxDisplacement = REPULSION_PUSH * Math.min(1.2, tapeScale);
+        const halfPiOverRadius = (Math.PI / 2) / radius;
 
         for (const item of lines) {
-          const lineY = item.initialTop - currentY;
-          const distY = lineY - tapeScreenY;
-          const absDy = Math.abs(distY);
+          const absDy = Math.abs(item.initialTop - currentY - tapeScreenY);
 
           if (absDy < radius) {
-            const curve = Math.cos((absDy / radius) * (Math.PI / 2));
-            const push = maxDisplacement * curve;
+            const push = maxDisplacement * Math.cos(absDy * halfPiOverRadius);
             const shiftX = item.side === "left" ? -push : push;
             item.el.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
-          } else {
-            if (item.el.style.transform) {
-              item.el.style.transform = "";
-            }
+            item.displaced = true;
+          } else if (item.displaced) {
+            item.el.style.transform = "";
+            item.displaced = false;
           }
         }
       } else {
         for (const item of lines) {
-          if (item.el.style.transform) item.el.style.transform = "";
+          if (item.displaced) {
+            item.el.style.transform = "";
+            item.displaced = false;
+          }
         }
       }
     };
@@ -614,7 +629,6 @@ export function ContactView({ onBack }: ContactViewProps) {
       }
       isPointerDown = true;
       dragDist = 0;
-      pointerStartY = e.clientY;
       pointerLastY = e.clientY;
       pointerLastTime = performance.now();
       velocity = 0;
@@ -682,6 +696,13 @@ export function ContactView({ onBack }: ContactViewProps) {
       }
     };
 
+    const onClickCapture = (e: MouseEvent) => {
+      if (dragDist > 6) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
     measure();
     const resizeObserver = new ResizeObserver(() => measure());
     resizeObserver.observe(container);
@@ -689,6 +710,7 @@ export function ContactView({ onBack }: ContactViewProps) {
 
     container.addEventListener("wheel", onWheel, { passive: false });
     container.addEventListener("pointerdown", onPointerDown);
+    container.addEventListener("click", onClickCapture, true);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
@@ -698,6 +720,7 @@ export function ContactView({ onBack }: ContactViewProps) {
       resizeObserver.disconnect();
       container.removeEventListener("wheel", onWheel);
       container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("click", onClickCapture, true);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
@@ -749,10 +772,14 @@ export function ContactView({ onBack }: ContactViewProps) {
       >
         {/* 3D Cassette Box Container with 18px Depth */}
         <div className="relative w-[190px] sm:w-[220px] aspect-[130/196] [transform-style:preserve-3d]">
-          {/* A. Drop Shadow behind the tape */}
+          {/* A. Drop Shadow behind the tape (pre-baked radial gradient, 0 per-frame blur filter) */}
           <div
-            className="absolute inset-2 bg-black/90 rounded-sm blur-xl pointer-events-none"
-            style={{ transform: "translateZ(-30px)" }}
+            className="absolute inset-0 rounded-sm pointer-events-none"
+            style={{
+              transform: "translateZ(-30px) scale(1.25)",
+              background:
+                "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 78%)",
+            }}
           />
 
           {/* B. Front Face (Poster artwork) */}
