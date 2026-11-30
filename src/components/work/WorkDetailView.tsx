@@ -296,14 +296,14 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
           {/* Angled Authentic Physical VHS Sleeve with Elastic Parallax */}
           <div
             data-parallax="true"
-            className="relative w-[180px] sm:w-[220px] md:w-auto h-auto md:h-[min(350px,52cqh)] aspect-[130/196] bg-[#141210] rounded-xs border border-crt-phosphor/30 shadow-[0_20px_50px_rgba(0,0,0,0.85)] rotate-[-2deg] hover:rotate-0 transition-transform duration-500 overflow-hidden shrink-0 will-change-transform group cursor-pointer"
+            className="relative w-[180px] sm:w-[220px] md:w-auto h-auto md:h-[min(350px,52cqh)] aspect-[130/196] bg-[#141210] rounded-sm border border-crt-phosphor/30 shadow-[0_20px_50px_rgba(0,0,0,0.85)] rotate-[-2deg] hover:rotate-0 transition-transform duration-500 overflow-hidden shrink-0 will-change-transform group cursor-pointer"
           >
             <img
               src={`/tapes/${tape.id}-front.webp?v=${tape.wearSeed}`}
               alt={tape.title}
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover rounded-xs pointer-events-none group-hover:scale-102 transition-transform duration-500"
+              className="w-full h-full object-cover rounded-sm pointer-events-none group-hover:scale-[1.02] transition-transform duration-500"
             />
           </div>
 
@@ -385,14 +385,14 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
         <section className="pj-screen-height flex flex-col justify-center gap-2 flex-shrink-0">
           <div
             data-parallax="true"
-            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[88%] aspect-[16/10] bg-black/95 border border-crt-phosphor/25 rounded-xs overflow-hidden shadow-2xl group will-change-transform"
+            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[88%] aspect-[16/10] bg-black/95 border border-crt-phosphor/25 rounded-sm overflow-hidden shadow-2xl group will-change-transform"
           >
             <img
               src={tape.shots[0]?.mediaUrl || tape.image}
               alt={tape.shots[0]?.title || tape.title}
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover contrast-110 brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-105 group-hover:brightness-100 group-hover:scale-105 transition-[filter,transform] duration-500 pointer-events-none"
+              className="w-full h-full object-cover contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-105 transition-[filter,transform] duration-500 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
           </div>
@@ -435,14 +435,14 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
           <div className="h-auto md:h-[calc(50%-8px)] flex flex-col justify-between gap-1">
             <div
               data-parallax="true"
-              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 rounded-xs overflow-hidden group will-change-transform shadow-lg"
+              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 rounded-sm overflow-hidden group will-change-transform shadow-lg"
             >
               <img
                 src={tape.shots[1]?.mediaUrl || tape.shots[0]?.mediaUrl || tape.image}
                 alt={tape.shots[1]?.title || "Shot 01"}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover object-top scale-105 contrast-110 brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-105 group-hover:brightness-100 group-hover:scale-110 transition-[filter,transform] duration-500 pointer-events-none"
+                className="w-full h-full object-cover object-top scale-105 contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-110 transition-[filter,transform] duration-500 pointer-events-none"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
             </div>
@@ -455,14 +455,14 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
           <div className="h-auto md:h-[calc(50%-8px)] flex flex-col justify-between gap-1">
             <div
               data-parallax="true"
-              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 rounded-xs overflow-hidden group will-change-transform shadow-lg"
+              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 rounded-sm overflow-hidden group will-change-transform shadow-lg"
             >
               <img
                 src={tape.shots[2]?.mediaUrl || tape.shots[1]?.mediaUrl || tape.image}
                 alt={tape.shots[2]?.title || "Shot 02"}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover object-bottom contrast-110 brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-105 group-hover:brightness-100 group-hover:scale-110 transition-[filter,transform] duration-500 pointer-events-none"
+                className="w-full h-full object-cover object-bottom contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-110 transition-[filter,transform] duration-500 pointer-events-none"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
             </div>
@@ -526,14 +526,14 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
         <section className="pj-screen-height flex flex-col justify-start md:justify-end pb-4 sm:pb-6 gap-2 flex-shrink-0">
           <div
             data-parallax="true"
-            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[66%] aspect-[16/9] md:aspect-[21/9] min-w-0 md:min-w-[540px] bg-black/95 border border-crt-phosphor/30 rounded-xs overflow-hidden shadow-2xl group will-change-transform"
+            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[66%] aspect-[16/9] md:aspect-[21/9] min-w-0 md:min-w-[540px] bg-black/95 border border-crt-phosphor/30 rounded-sm overflow-hidden shadow-2xl group will-change-transform"
           >
             <img
               src={tape.shots[3]?.mediaUrl || tape.shots[2]?.mediaUrl || tape.image}
               alt={tape.shots[3]?.title || "Panoramic View"}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover contrast-110 brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-105 group-hover:brightness-100 group-hover:scale-105 transition-[filter,transform] duration-500 pointer-events-none"
+              className="w-full h-full object-cover contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-105 transition-[filter,transform] duration-500 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
           </div>
@@ -596,14 +596,14 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
           >
             <div
               data-parallax="true"
-              className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[84%] aspect-[16/10] bg-black/95 border border-crt-phosphor/25 rounded-xs overflow-hidden shadow-2xl group will-change-transform"
+              className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[84%] aspect-[16/10] bg-black/95 border border-crt-phosphor/25 rounded-sm overflow-hidden shadow-2xl group will-change-transform"
             >
               <img
                 src={shot.mediaUrl || tape.image}
                 alt={shot.title}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover contrast-110 brightness-95 group-hover:scale-105 transition-transform duration-700 pointer-events-none"
+                className="w-full h-full object-cover contrast-[1.1] brightness-95 group-hover:scale-105 transition-transform duration-700 pointer-events-none"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
             </div>
@@ -625,13 +625,13 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
             className="flex flex-col items-center gap-4 cursor-pointer group will-change-transform select-none"
           >
             {/* Physical VHS Sleeve Poster */}
-            <div className="relative w-[190px] sm:w-[220px] aspect-[130/196] rounded-xs overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.8)] border border-crt-phosphor/40 transition-all duration-500 group-hover:scale-105 group-hover:border-white group-hover:shadow-[0_0_35px_rgba(236,233,225,0.4)]">
+            <div className="relative w-[190px] sm:w-[220px] aspect-[130/196] rounded-sm overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.8)] border border-crt-phosphor/40 transition-all duration-500 group-hover:scale-105 group-hover:border-white group-hover:shadow-[0_0_35px_rgba(236,233,225,0.4)]">
               <img
                 src={`/tapes/${nextTape.id}-front.webp?v=${nextTape.wearSeed}`}
                 alt={nextTape.title}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover rounded-xs"
+                className="w-full h-full object-cover rounded-sm"
               />
               {/* Gloss lighting layer */}
               <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/15 pointer-events-none" />

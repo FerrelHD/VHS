@@ -784,13 +784,13 @@ export function ContactView({ onBack }: ContactViewProps) {
 
           {/* B. Front Face (Poster artwork) */}
           <div
-            className="absolute inset-0 bg-[#0d0d10] rounded-xs border border-crt-phosphor/40 overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.8)] [backface-visibility:hidden]"
+            className="absolute inset-0 bg-[#0d0d10] rounded-sm border border-crt-phosphor/40 overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.8)] [backface-visibility:hidden]"
             style={{ transform: "translateZ(9px)" }}
           >
             <img
               src="/tapes/edgerunners-credits-tape.webp"
               alt="Cyberpunk Edgerunners Home Video Cassette"
-              className="w-full h-full object-cover rounded-xs"
+              className="w-full h-full object-cover rounded-sm"
             />
             {/* Subtle gloss lighting diagonal gradient */}
             <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/15 pointer-events-none" />
@@ -798,7 +798,7 @@ export function ContactView({ onBack }: ContactViewProps) {
 
           {/* C. Back Face */}
           <div
-            className="absolute inset-0 bg-[#09090c] rounded-xs border border-crt-phosphor/20 overflow-hidden flex flex-col justify-between p-3.5 text-crt-phosphor/60 [backface-visibility:hidden]"
+            className="absolute inset-0 bg-[#09090c] rounded-sm border border-crt-phosphor/20 overflow-hidden flex flex-col justify-between p-3.5 text-crt-phosphor/60 [backface-visibility:hidden]"
             style={{ transform: "rotateY(180deg) translateZ(9px)" }}
           >
             <div className="flex items-center justify-between text-[8px] uppercase tracking-widest text-crt-phosphor/40 font-mono">

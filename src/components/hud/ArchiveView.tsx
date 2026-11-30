@@ -85,11 +85,11 @@ const ArchiveVoid = memo(function ArchiveVoid({
               className="group relative cursor-pointer select-none will-change-transform active:scale-95"
             >
               {/* Physical VHS Mini Sleeve Poster (Option 3: Analog Plastic Gloss Sheen, zero physical scale) */}
-              <div className="relative w-[78px] sm:w-[98px] md:w-[118px] lg:w-[136px] aspect-[130/196] bg-[#141210] rounded-xs border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
+              <div className="relative w-[78px] sm:w-[98px] md:w-[118px] lg:w-[136px] aspect-[130/196] bg-[#141210] rounded-sm border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
                 <img
                   src={`/tapes/${tape.id}-front.webp?v=${tape.wearSeed}`}
                   alt={tape.title}
-                  className="w-full h-full object-cover rounded-xs pointer-events-none transition-[filter] duration-300 contrast-105 brightness-95 group-hover:contrast-115 group-hover:brightness-105"
+                  className="w-full h-full object-cover rounded-sm pointer-events-none transition-[filter] duration-300 contrast-[1.05] brightness-95 group-hover:contrast-[1.15] group-hover:brightness-105"
                 />
 
                 {/* 1. Base Subtle Ambient Sheen */}

@@ -27,7 +27,7 @@ export function CrtGlitchBurst({ active }: CrtGlitchBurstProps) {
       <div className="absolute inset-0 glitch-flash-layer" />
 
       {/* 4. Tracking Bar Jitter */}
-      <div className="absolute left-0 right-0 h-8 bg-white/20 blur-xs top-1/3 -translate-y-1/2 animate-pulse" />
+      <div className="absolute left-0 right-0 h-8 bg-white/20 blur-[2px] top-1/3 -translate-y-1/2 animate-pulse" />
     </div>
   );
 }

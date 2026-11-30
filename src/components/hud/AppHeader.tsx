@@ -63,7 +63,7 @@ export function AppHeader({
               audio.playClick(0.9);
               onHomeClick?.();
             }}
-            className={`flex items-center gap-1.5 sm:gap-2.5 transition-colors cursor-pointer group whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-xs text-[clamp(11px,1.05vw,15px)] ${
+            className={`flex items-center gap-1.5 sm:gap-2.5 transition-colors cursor-pointer group whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm text-[clamp(11px,1.05vw,15px)] ${
               isHomeActive
                 ? "text-white font-bold"
                 : "text-crt-phosphor/70 hover:text-white"
@@ -99,7 +99,7 @@ export function AppHeader({
         <Reveal on={intro} i={0}>
           <button
             type="button"
-            className="font-bit font-bold tracking-tight text-crt-phosphor hover:text-white transition-colors phosphor-glow leading-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-xs cursor-pointer text-[clamp(20px,2.2vw,36px)] whitespace-nowrap"
+            className="font-bit font-bold tracking-tight text-crt-phosphor hover:text-white transition-colors phosphor-glow leading-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm cursor-pointer text-[clamp(20px,2.2vw,36px)] whitespace-nowrap"
             aria-label="FRA 2026 Home"
           >
             FRA ©&apos;26
@@ -116,7 +116,7 @@ export function AppHeader({
               audio.playClick(1.0);
               onArchiveClick?.();
             }}
-            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-xs ${
+            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
               isArchiveActive
                 ? "text-white font-bold phosphor-glow"
                 : "text-crt-phosphor/60 hover:text-white"
@@ -140,7 +140,7 @@ export function AppHeader({
               audio.playClick(1.0);
               onNewsClick?.();
             }}
-            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-xs ${
+            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
               isNewsActive
                 ? "text-white font-bold phosphor-glow"
                 : "text-crt-phosphor/60 hover:text-white"
@@ -164,7 +164,7 @@ export function AppHeader({
               audio.playClick(1.0);
               onContactClick?.();
             }}
-            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-xs ${
+            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
               isCreditsActive
                 ? "text-white font-bold phosphor-glow"
                 : "text-crt-phosphor/60 hover:text-white"
