@@ -16,6 +16,8 @@ export function CrtLines() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    let rafId = 0;
+
     const render = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const width = canvas.clientWidth;
@@ -30,34 +32,54 @@ export function CrtLines() {
       const cx = width / 2;
       const cy = height / 2;
       const K = CRT_CONSTANTS.K;
+      const step = 12;
+      const count = Math.ceil((width + step) / step) + 1;
+
+      // Precompute parabolic curvature lookup table once per width
+      const xs = new Float32Array(count);
+      const invCurv = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        const x = i * step;
+        const nx = (x - cx) / cx;
+        xs[i] = x;
+        invCurv[i] = 1 / (1 + K * nx * nx);
+      }
 
       ctx.fillStyle = CRT_CONSTANTS.SCANLINE_COLOR;
       const pad = 3 * Math.ceil((height * K) / 3);
 
+      // Batch all non-overlapping scanlines into a single fill call
+      ctx.beginPath();
       for (let y = -pad; y < height + pad; y += CRT_CONSTANTS.SCANLINE_SPACING) {
-        ctx.beginPath();
-        // Top edge of the curved line
-        for (let x = 0; x <= width + 12; x += 12) {
-          const nx = (x - cx) / cx;
-          const curvedY = cy + (y - cy) / (1 + K * nx * nx);
-          if (x === 0) ctx.moveTo(x, curvedY);
-          else ctx.lineTo(x, curvedY);
+        const dy = y - cy;
+        ctx.moveTo(xs[0], cy + dy * invCurv[0]);
+        for (let i = 1; i < count; i++) {
+          ctx.lineTo(xs[i], cy + dy * invCurv[i]);
         }
-        // Bottom edge (1px line thickness)
-        for (let x = 12 * Math.ceil((width + 12) / 12); x >= 0; x -= 12) {
-          const nx = (x - cx) / cx;
-          const curvedY = cy + (y - cy) / (1 + K * nx * nx) + 1;
-          ctx.lineTo(x, curvedY);
+        for (let i = count - 1; i >= 0; i--) {
+          ctx.lineTo(xs[i], cy + dy * invCurv[i] + 1);
         }
-        ctx.fill();
+        ctx.closePath();
       }
+      ctx.fill();
+    };
+
+    const scheduleRender = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        render();
+      });
     };
 
     render();
-    const observer = new ResizeObserver(render);
+    const observer = new ResizeObserver(scheduleRender);
     observer.observe(canvas);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
