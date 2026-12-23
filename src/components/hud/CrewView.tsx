@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CHARACTERS,
   CHARACTER_STATUSES,
@@ -38,6 +38,14 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
 
   useCrtBend(0.09, containerRef);
 
+  useEffect(() => {
+    if (initialCharacterId && CHARACTERS.some((c) => c.id === initialCharacterId)) {
+      setActiveId(initialCharacterId);
+      setStatusFilter("ALL");
+      setQuery("");
+    }
+  }, [initialCharacterId]);
+
   const filteredCharacters = useMemo(() => {
     const q = query.trim().toLowerCase();
     return CHARACTERS.filter((c) => {
@@ -57,7 +65,45 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
   const active =
     filteredCharacters.find((c) => c.id === activeId) ||
     filteredCharacters[0] ||
-    CHARACTERS[0];
+    null;
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+
+      if (e.key === "/" && !inInput) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (inInput || filteredCharacters.length === 0) return;
+
+      const currentIdx = filteredCharacters.findIndex((c) => c.id === active?.id);
+      if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        const next = filteredCharacters[(currentIdx + 1) % filteredCharacters.length];
+        if (next) {
+          audio.playClick(1.1);
+          setActiveId(next.id);
+        }
+      } else if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        const prev =
+          filteredCharacters[
+            (currentIdx - 1 + filteredCharacters.length) % filteredCharacters.length
+          ];
+        if (prev) {
+          audio.playClick(1.1);
+          setActiveId(prev.id);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [filteredCharacters, active]);
 
   return (
     <div
@@ -147,6 +193,7 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
         </div>
 
         {/* Main Dossier Split */}
+        {active ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Left: Active Operative Dossier */}
           <div className="lg:col-span-8 flex flex-col gap-4">
@@ -288,6 +335,7 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
             </div>
           </div>
         </div>
+        ) : null}
       </div>
     </div>
   );
