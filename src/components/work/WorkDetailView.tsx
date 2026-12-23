@@ -11,6 +11,7 @@ interface WorkDetailViewProps {
   tape: TapeProject;
   onBack: () => void;
   onNextProject: () => void;
+  onPrevProject?: () => void;
 }
 
 interface ParallaxItem {
@@ -27,7 +28,12 @@ interface ParallaxItem {
  * - Hyperbolic tangent elastic parallax on images (Math.tanh)
  * - Unified trackpad/wheel + pointer drag inertia coasting
  */
-export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewProps) {
+export function WorkDetailView({
+  tape,
+  onBack,
+  onNextProject,
+  onPrevProject,
+}: WorkDetailViewProps) {
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
   const scrollContentRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -258,12 +264,29 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
+
       if (e.key === "ArrowRight") {
         e.preventDefault();
         addScroll(450);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         addScroll(-450);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        jumpToTargetRef.current(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        jumpToTargetRef.current(1);
+      } else if (e.key === "]") {
+        e.preventDefault();
+        audio.playSnap();
+        onNextProject();
+      } else if (e.key === "[" && onPrevProject) {
+        e.preventDefault();
+        audio.playSnap();
+        onPrevProject();
       }
     };
 
@@ -291,7 +314,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
       window.removeEventListener("keydown", onKeyDown);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [tape.id]);
+  }, [tape.id, onNextProject, onPrevProject]);
 
   const archetype = getSleeveArchetype(tape);
   const archetypeAccent =
@@ -393,13 +416,26 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
                 </a>
               )}
 
+              {onPrevProject && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playSnap();
+                    onPrevProject();
+                  }}
+                  className="text-crt-phosphor/65 hover:text-amber-400 transition-colors tracking-widest cursor-pointer text-[11px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+                >
+                  [ ◀ PREV REEL ]
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
                   audio.playClick(0.9);
                   onBack();
                 }}
-                className="text-crt-phosphor/50 hover:text-white transition-colors tracking-widest cursor-pointer ml-1 text-[11px] sm:text-xs py-1"
+                className="text-crt-phosphor/50 hover:text-white transition-colors tracking-widest cursor-pointer ml-1 text-[11px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
               >
                 [ ← RETURN ]
               </button>

@@ -227,6 +227,7 @@ export default function Home() {
               tape={currentTape}
               onBack={handleBackToCarousel}
               onNextProject={handleNextProject}
+              onPrevProject={handlePrevProject}
             />
           </div>
         )}
