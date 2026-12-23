@@ -7,6 +7,7 @@ import {
   CharacterDossier,
   CharacterStatus,
 } from "@/data/characters";
+import { TAPE_PROJECTS } from "@/data/tapes";
 import { audio } from "@/lib/audio";
 import { useCrtBend } from "@/lib/useCrtBend";
 
@@ -27,7 +28,11 @@ const STATUS_STYLE: Record<CharacterDossier["status"], string> = {
  * Displays all 11 Cyberpunk: Edgerunners character records with CRT portraits,
  * cyberware loadouts, voice credits, and operational status telemetry.
  */
-export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
+export function CrewView({
+  initialCharacterId,
+  onBack,
+  onSelectEpisode,
+}: CrewViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const initialCharacter =
@@ -292,6 +297,34 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
             <blockquote className="border-l-2 border-amber-400/60 pl-3 py-1 text-[11px] sm:text-xs text-crt-phosphor/80 italic">
               &ldquo;{active.quote}&rdquo;
             </blockquote>
+
+            {/* Featured Episodes Cross-Links */}
+            {active.relatedEpisodes.length > 0 && (
+              <div className="flex flex-col gap-2 pt-2 border-t border-crt-phosphor/15">
+                <span className="text-[9px] sm:text-[10px] text-crt-phosphor/50 tracking-widest uppercase">
+                  [APPEARS IN BRAINDANCE SHARDS • JUMP TO REEL]
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {active.relatedEpisodes.map((epId) => {
+                    const ep = TAPE_PROJECTS.find((t) => t.id === epId);
+                    if (!ep) return null;
+                    return (
+                      <button
+                        key={ep.id}
+                        type="button"
+                        onClick={() => {
+                          audio.playClick(1.2);
+                          onSelectEpisode?.(ep.id);
+                        }}
+                        className="text-[10px] sm:text-[11px] text-crt-phosphor/80 hover:text-amber-400 border border-crt-phosphor/25 hover:border-amber-400/70 px-2 py-1 rounded-sm transition-colors cursor-pointer uppercase tracking-wider focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70"
+                      >
+                        {ep.code} • {ep.title} ↗
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right: Operative Roster Selector */}
