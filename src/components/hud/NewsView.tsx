@@ -1,7 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { N54_HEADLINES, N54_BULLETINS, NewsBulletin } from "@/data/news";
+import { useMemo, useState, useRef } from "react";
+import {
+  N54_HEADLINES,
+  N54_BULLETINS,
+  NEWS_CATEGORIES,
+  NewsBulletin,
+  NewsCategory,
+} from "@/data/news";
 import { audio } from "@/lib/audio";
 import { useCrtBend } from "@/lib/useCrtBend";
 
@@ -17,10 +23,21 @@ interface NewsViewProps {
  */
 export function NewsView({ onBack }: NewsViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeBulletin, setActiveBulletin] = useState<NewsBulletin>(N54_BULLETINS[0]);
+  const [categoryFilter, setCategoryFilter] = useState<"ALL" | NewsCategory>("ALL");
+  const [activeId, setActiveId] = useState<string>(N54_BULLETINS[0].id);
 
   // Apply authentic CRT curvature
   useCrtBend(0.09, containerRef);
+
+  const filteredBulletins = useMemo(() => {
+    if (categoryFilter === "ALL") return N54_BULLETINS;
+    return N54_BULLETINS.filter((b) => b.category === categoryFilter);
+  }, [categoryFilter]);
+
+  const activeBulletin: NewsBulletin =
+    filteredBulletins.find((b) => b.id === activeId) ||
+    filteredBulletins[0] ||
+    N54_BULLETINS[0];
 
   return (
     <div
@@ -100,6 +117,31 @@ export function NewsView({ onBack }: NewsViewProps) {
           </div>
         </div>
 
+        {/* 2.5 CATEGORY FILTER BAR */}
+        <div className="flex flex-wrap items-center gap-2 border-b border-crt-phosphor/15 pb-2.5">
+          {NEWS_CATEGORIES.map((cat) => {
+            const isSelected = categoryFilter === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => {
+                  audio.playClick(1.0);
+                  setCategoryFilter(cat.id);
+                }}
+                className={`text-[9px] sm:text-[10px] uppercase tracking-wider transition-colors cursor-pointer py-1 px-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
+                  isSelected
+                    ? "text-amber-400 font-bold phosphor-glow border-b border-amber-400"
+                    : "text-crt-phosphor/55 hover:text-white"
+                }`}
+              >
+                [{cat.label}]
+              </button>
+            );
+          })}
+        </div>
+
         {/* 3. SPLIT EDITORIAL: Featured Incident + Dispatch Log */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Left Column: Active Highlighted Bulletin */}
@@ -129,11 +171,11 @@ export function NewsView({ onBack }: NewsViewProps) {
           {/* Right Column: Bulletin Selector Reel */}
           <div className="lg:col-span-5 flex flex-col gap-1.5">
             <span className="text-[9px] sm:text-[10px] text-crt-phosphor/40 tracking-widest uppercase mb-0.5">
-              [DISPATCH ARCHIVE • SELECT LOG]
+              [DISPATCH ARCHIVE • {filteredBulletins.length} LOGS]
             </span>
 
             <div className="space-y-1.5">
-              {N54_BULLETINS.map((b) => {
+              {filteredBulletins.map((b) => {
                 const isSelected = activeBulletin.id === b.id;
 
                 return (
@@ -141,7 +183,7 @@ export function NewsView({ onBack }: NewsViewProps) {
                     key={b.id}
                     onClick={() => {
                       audio.playClick(1.1);
-                      setActiveBulletin(b);
+                      setActiveId(b.id);
                     }}
                     className={`py-1.5 px-2 transition-all cursor-pointer border-l-2 border-b border-b-crt-phosphor/15 ${
                       isSelected
