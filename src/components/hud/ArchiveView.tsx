@@ -209,11 +209,16 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
           </h1>
 
           {/* Locked height prevents any layout shift on hover */}
-          <div className="h-6 flex items-center justify-center text-[11px] sm:text-xs text-crt-phosphor/85 font-mono tracking-wider uppercase px-2">
-            {hoveredIndex !== null ? (
-              <span className="text-amber-400 font-bold phosphor-glow truncate max-w-full">
-                READY TO INITIALIZE: [{TAPE_PROJECTS[hoveredIndex]?.code} • {TAPE_PROJECTS[hoveredIndex]?.title}]
-              </span>
+          <div className="h-10 flex flex-col items-center justify-center text-[11px] sm:text-xs text-crt-phosphor/85 font-mono tracking-wider uppercase px-2">
+            {hoveredIndex !== null && TAPE_PROJECTS[hoveredIndex] ? (
+              <>
+                <span className="text-amber-400 font-bold phosphor-glow truncate max-w-full">
+                  READY TO INITIALIZE: [{TAPE_PROJECTS[hoveredIndex].code} • {TAPE_PROJECTS[hoveredIndex].title}]
+                </span>
+                <span className="text-[9px] sm:text-[10px] text-crt-phosphor/60 truncate max-w-full">
+                  {TAPE_PROJECTS[hoveredIndex].meta.duration} • {TAPE_PROJECTS[hoveredIndex].client}
+                </span>
+              </>
             ) : (
               <span>SELECT A SHARD TO INITIATE PLAYBACK</span>
             )}
