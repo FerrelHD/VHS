@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const BASE_URL = process.env.BASE_URL || "http://localhost:3000";
+
+async function run() {
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+
+  const pageErrors = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+
+  // 1. Load Home Deck
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("header", { timeout: 15000 });
+
+  // Wait for VHS loader to finish
+  await page.waitForTimeout(1800);
+
+  // 2. Test Archive view + Story Arc filter + Grid view
+  await page.getByRole("button", { name: "ARCHIVE" }).click();
+  await page.waitForSelector("text=BRAINDANCE VAULT");
+  await page.getByRole("button", { name: "[ACT III: ENDGAME]" }).click();
+  await page.waitForSelector("text=SHOWING 4 OF 10 SHARDS");
+  await page.getByRole("button", { name: /Toggle between 3D Void and Grid/i }).click();
+  await page.waitForSelector("text=MY MOON MY MAN");
+
+  // 3. Test Crew Dossiers view + status filter + operative switch
+  await page.getByRole("button", { name: "CREW" }).click();
+  await page.waitForSelector("text=EDGERUNNERS CREW DOSSIERS");
+  await page.getByRole("button", { name: "[SURVIVED]" }).click();
+  await page.waitForSelector("text=Lucy Kushinada");
+
+  // 4. Test N54 News Watch view + WEATHER filter
+  await page.getByRole("button", { name: "NEWS" }).click();
+  await page.waitForSelector("text=NIGHT CITY NEWS WATCH");
+  await page.getByRole("button", { name: "[WEATHER]" }).click();
+  await page.waitForSelector("text=ACID RAIN ADVISORY");
+
+  // 5. Test Deep Link into Episode 10 + StillLightbox
+  await page.goto(`${BASE_URL}/?view=work&tape=ep-10`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("text=MY MOON MY MAN", { timeout: 15000 });
+  await page.getByRole("button", { name: /Inspect frame 01/i }).click();
+  await page.waitForSelector("[role='dialog']");
+  await page.keyboard.press("Escape");
+
+  // 6. Test Keyboard Shortcuts Modal (?) and Phosphor Mode Cycle (B)
+  await page.keyboard.press("?");
+  await page.waitForSelector("text=KEYBOARD CONTROLS");
+  await page.keyboard.press("Escape");
+
+  await page.keyboard.press("b");
+  const hasBwClass = await page.evaluate(() => document.documentElement.classList.contains("bw"));
+  assert.ok(hasBwClass, "Pressing B should switch CRT to B&W mode");
+  await page.keyboard.press("b");
+  const hasAmberClass = await page.evaluate(() => document.documentElement.classList.contains("amber"));
+  assert.ok(hasAmberClass, "Pressing B again should switch CRT to P3 AMBER mode");
+
+  // 7. Test 404 CRT NO SIGNAL page
+  const notFoundResp = await page.goto(`${BASE_URL}/channel-offline-404`, {
+    waitUntil: "domcontentloaded",
+  });
+  assert.strictEqual(notFoundResp?.status(), 404, "Unknown route must return HTTP 404");
+  await page.waitForSelector("text=CHANNEL NOT FOUND");
+
+  // 8. Test Mobile Viewport (390x844) horizontal overflow check
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE_URL}/?view=crew`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("text=EDGERUNNERS CREW DOSSIERS", { timeout: 15000 });
+  const overflowX = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  assert.strictEqual(overflowX, false, "Mobile Crew view must have zero horizontal overflow");
+
+  assert.strictEqual(
+    pageErrors.length,
+    0,
+    `Uncaught runtime page errors detected: ${pageErrors.join("; ")}`
+  );
+
+  await browser.close();
+  console.log("✓ Playwright E2E smoke test passed across desktop and mobile!");
+}
+
+run().catch((err) => {
+  console.error("E2E smoke test failed:", err);
+  process.exit(1);
+});
