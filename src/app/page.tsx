@@ -18,6 +18,7 @@ import { VcrOsdToast, emitVcrOsd } from "@/components/hud/VcrOsdToast";
 import { KeyboardShortcutsModal } from "@/components/hud/KeyboardShortcutsModal";
 import { DeckErrorBoundary } from "@/components/deck/DeckErrorBoundary";
 import { audio } from "@/lib/audio";
+import { parseUrlState, serializeUrlState } from "@/lib/urlState";
 
 // Client-only dynamic import for the WebGL Three.js Canvas to guarantee zero SSR hydration errors
 const TapeDeck = dynamic(
@@ -58,6 +59,49 @@ export default function Home() {
 
   const cardsTimerRef = useRef<NodeJS.Timeout | null>(null);
   const glitchTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const hasHydratedUrlRef = useRef(false);
+  const isPopStateRef = useRef(false);
+
+  // Hydrate initial view, episode, and operative from URL query parameters
+  useEffect(() => {
+    const parsed = parseUrlState(window.location.search);
+    setCurrentIndex(parsed.tapeIndex);
+    setActiveView(parsed.view);
+    if (parsed.characterId) {
+      setSelectedCharacterId(parsed.characterId);
+    }
+    hasHydratedUrlRef.current = true;
+
+    const handlePopState = () => {
+      const next = parseUrlState(window.location.search);
+      isPopStateRef.current = true;
+      setCurrentIndex(next.tapeIndex);
+      setActiveView(next.view);
+      setSelectedCharacterId(next.characterId);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Sync URL query string with active state without breaking browser Back/Forward
+  useEffect(() => {
+    if (!hasHydratedUrlRef.current) return;
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+
+    const nextUrl = serializeUrlState({
+      view: activeView,
+      tapeIndex: currentIndex,
+      characterId: selectedCharacterId,
+    });
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.pushState(null, "", nextUrl);
+    }
+  }, [activeView, currentIndex, selectedCharacterId]);
 
   // Fallback safety: ensure ready within 1.2s even if canvas takes a beat
   useEffect(() => {
@@ -308,6 +352,7 @@ export default function Home() {
               initialCharacterId={selectedCharacterId}
               onBack={handleBackToCarousel}
               onSelectEpisode={handleSelectEpisodeById}
+              onCharacterChange={setSelectedCharacterId}
             />
           </div>
         )}
