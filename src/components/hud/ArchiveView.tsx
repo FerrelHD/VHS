@@ -261,7 +261,24 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
           </div>
 
           <div className="flex items-center gap-2 pt-0.5 text-[9px] sm:text-[10px] text-crt-phosphor/40">
-            <span>SHOWING {activeCount} OF {TAPE_PROJECTS.length} SHARDS</span>
+            {activeCount > 0 ? (
+              <span>SHOWING {activeCount} OF {TAPE_PROJECTS.length} SHARDS</span>
+            ) : (
+              <div className="pointer-events-auto flex items-center gap-2">
+                <span className="text-red-400 font-bold">NO SHARDS MATCH QUERY</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playClick(1.0);
+                    setFilter("all");
+                    setQuery("");
+                  }}
+                  className="text-amber-400 hover:text-white font-bold uppercase tracking-wider cursor-pointer underline underline-offset-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70"
+                >
+                  [RESET]
+                </button>
+              </div>
+            )}
           </div>
 
           <button
