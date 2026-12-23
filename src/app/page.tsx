@@ -16,6 +16,7 @@ import { ContactView } from "@/components/hud/ContactView";
 import { VhsLoader } from "@/components/hud/VhsLoader";
 import { VcrOsdToast, emitVcrOsd } from "@/components/hud/VcrOsdToast";
 import { KeyboardShortcutsModal } from "@/components/hud/KeyboardShortcutsModal";
+import { DeckErrorBoundary } from "@/components/deck/DeckErrorBoundary";
 import { audio } from "@/lib/audio";
 
 // Client-only dynamic import for the WebGL Three.js Canvas to guarantee zero SSR hydration errors
@@ -223,15 +224,21 @@ export default function Home() {
               : "opacity-0 pointer-events-none"
           }`}
         >
-          <TapeDeck
+          <DeckErrorBoundary
             currentIndex={currentIndex}
             onIndexChange={handleIndexChange}
             onOpenProject={handleOpenProject}
-            intro={cardsIntroStarted}
-            onReady={handleDeckReady}
-            onCardsEntered={handleCardsEntered}
-            active={activeView === "deck"}
-          />
+          >
+            <TapeDeck
+              currentIndex={currentIndex}
+              onIndexChange={handleIndexChange}
+              onOpenProject={handleOpenProject}
+              intro={cardsIntroStarted}
+              onReady={handleDeckReady}
+              onCardsEntered={handleCardsEntered}
+              active={activeView === "deck"}
+            />
+          </DeckErrorBoundary>
         </div>
 
         {/* Layer 2: Fixed Header across all views (Adaptive padding from mobile to desktop) */}
