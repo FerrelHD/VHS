@@ -92,16 +92,14 @@ export function AppHeader({
       </div>
 
       {/* 2. Center: Brand Lockup (Dead Center, adaptive font in authentic NeueBit pixel font) */}
-      <div
-        className="absolute left-1/2 -translate-x-1/2 flex items-center select-none cursor-pointer z-10"
-        onClick={() => {
-          audio.playClick(0.9);
-          onHomeClick?.();
-        }}
-      >
+      <div className="absolute left-1/2 -translate-x-1/2 flex items-center select-none z-10">
         <Reveal on={intro} i={0}>
           <button
             type="button"
+            onClick={() => {
+              audio.playClick(0.9);
+              onHomeClick?.();
+            }}
             className="font-bit font-bold tracking-tight text-crt-phosphor hover:text-white transition-colors phosphor-glow leading-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm cursor-pointer text-[clamp(20px,2.2vw,36px)] whitespace-nowrap"
             aria-label="FRA 2026 Home"
           >
@@ -111,10 +109,11 @@ export function AppHeader({
       </div>
 
       {/* 3. Right: Nav Links (Adaptive gutter and font) */}
-      <nav className="flex items-center gap-[clamp(10px,2.4vw,52px)] text-[clamp(11px,1.05vw,15px)]">
+      <nav aria-label="Primary navigation" className="flex items-center gap-[clamp(10px,2.4vw,52px)] text-[clamp(11px,1.05vw,15px)]">
         <Reveal on={intro} i={2} inline>
           <button
             type="button"
+            aria-current={isArchiveActive ? "page" : undefined}
             onClick={() => {
               audio.playClick(1.0);
               onArchiveClick?.();
@@ -139,6 +138,7 @@ export function AppHeader({
         <Reveal on={intro} i={3} inline>
           <button
             type="button"
+            aria-current={isCrewActive ? "page" : undefined}
             onClick={() => {
               audio.playClick(1.0);
               onCrewClick?.();
@@ -163,6 +163,7 @@ export function AppHeader({
         <Reveal on={intro} i={3} inline>
           <button
             type="button"
+            aria-current={isNewsActive ? "page" : undefined}
             onClick={() => {
               audio.playClick(1.0);
               onNewsClick?.();
@@ -187,6 +188,7 @@ export function AppHeader({
         <Reveal on={intro} i={4} inline>
           <button
             type="button"
+            aria-current={isCreditsActive ? "page" : undefined}
             onClick={() => {
               audio.playClick(1.0);
               onContactClick?.();
