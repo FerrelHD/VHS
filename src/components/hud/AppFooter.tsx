@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { BwToggle } from "./BwToggle";
 import { AudioToggle } from "./AudioToggle";
+import { ActiveSection } from "./AppHeader";
+import { emitVcrOsd } from "./VcrOsdToast";
 import { audio } from "@/lib/audio";
 import { Reveal } from "./Reveal";
 
@@ -46,9 +48,26 @@ function WibClock() {
 
 interface AppFooterProps {
   intro?: boolean;
+  activeView?: ActiveSection;
+  activeCode?: string;
+  onOpenShortcuts?: () => void;
 }
 
-export function AppFooter({ intro = true }: AppFooterProps) {
+function getChannelStamp(activeView?: ActiveSection, activeCode?: string): string {
+  if (activeView === "work" && activeCode) return `PLAY: ${activeCode}`;
+  if (activeView === "archive") return "CH-02: VAULT";
+  if (activeView === "crew") return "CH-03: CREW";
+  if (activeView === "news") return "CH-04: N54";
+  if (activeView === "contact" || activeView === "credits") return "CH-05: CREDITS";
+  return "CH-01: VHS-SP";
+}
+
+export function AppFooter({
+  intro = true,
+  activeView = "deck",
+  activeCode,
+  onOpenShortcuts,
+}: AppFooterProps) {
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -63,6 +82,7 @@ export function AppFooter({ intro = true }: AppFooterProps) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(MY_EMAIL).catch(() => {});
     }
+    emitVcrOsd("EMAIL COPIED", MY_EMAIL);
     setCopied(true);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
@@ -83,19 +103,35 @@ export function AppFooter({ intro = true }: AppFooterProps) {
         </Reveal>
       </div>
 
-      {/* 2. Right: Hardware Source Stamp & Interactive Email Copy (Adaptive gap) */}
-      <div className="flex items-center gap-[clamp(14px,3.8vw,60px)] pointer-events-auto">
-        <Reveal on={intro} i={4} inline className="hidden sm:inline-flex">
-          <span className="text-crt-phosphor/50 tracking-wider whitespace-nowrap">
-            SOURCE: MAC
+      {/* 2. Right: Dynamic Channel Stamp, Controls Manual & Interactive Email Copy */}
+      <div className="flex items-center gap-[clamp(14px,3.2vw,48px)] pointer-events-auto">
+        <Reveal on={intro} i={4} inline className="hidden md:inline-flex">
+          <span className="text-crt-phosphor/55 tracking-wider whitespace-nowrap">
+            {getChannelStamp(activeView, activeCode)}
           </span>
         </Reveal>
+
+        {onOpenShortcuts && (
+          <Reveal on={intro} i={4} inline className="hidden sm:inline-flex">
+            <button
+              type="button"
+              onClick={() => {
+                audio.playClick(1.1);
+                onOpenShortcuts();
+              }}
+              className="text-crt-phosphor/65 hover:text-amber-400 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+              aria-label="Open keyboard shortcuts manual"
+            >
+              [ ? KEYS ]
+            </button>
+          </Reveal>
+        )}
 
         <Reveal on={intro} i={5} inline>
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="text-crt-phosphor/80 hover:text-white transition-colors cursor-pointer border-b border-crt-phosphor/30 hover:border-white pb-0.5 tracking-wider active:scale-95 pointer-events-auto whitespace-nowrap"
+            className="text-crt-phosphor/80 hover:text-white transition-colors cursor-pointer border-b border-crt-phosphor/30 hover:border-white pb-0.5 tracking-wider active:scale-95 pointer-events-auto whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
             aria-label={`Copy email ${MY_EMAIL}`}
           >
             {copied ? "[ COPIED ]" : "EMAIL"}

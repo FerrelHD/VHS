@@ -396,7 +396,12 @@ export default function Home() {
 
         {/* Layer 4: Fixed Footer across all views */}
         <div className="absolute bottom-0 left-0 right-0 z-40 pb-[clamp(18px,4vh,60px)] px-[clamp(16px,5vw,100px)] pointer-events-none">
-          <AppFooter intro={textIntroStarted} />
+          <AppFooter
+            intro={textIntroStarted}
+            activeView={activeView}
+            activeCode={currentTape.code}
+            onOpenShortcuts={() => setShowShortcuts(true)}
+          />
         </div>
       </CrtGlass>
     </main>
