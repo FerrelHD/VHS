@@ -127,6 +127,7 @@ const ArchiveVoid = memo(function ArchiveVoid({
 export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
   const [filter, setFilter] = useState<ArchiveCategoryFilter>("all");
   const [query, setQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"void" | "grid">("void");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -281,25 +282,143 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              audio.playClick(0.9);
-              onBack();
-            }}
-            className="pointer-events-auto mt-2 text-white/70 hover:text-amber-400 font-bold tracking-wider transition-colors cursor-pointer text-[10px] sm:text-xs py-1"
-          >
-            [ ← RETURN TO REELS / ESC ]
-          </button>
+          <div className="pointer-events-auto flex items-center gap-3 mt-1">
+            <button
+              type="button"
+              onClick={() => {
+                audio.playSwitch();
+                setViewMode((prev) => (prev === "void" ? "grid" : "void"));
+              }}
+              className="text-crt-phosphor/75 hover:text-amber-400 font-bold tracking-wider transition-colors cursor-pointer text-[10px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+              aria-label="Toggle between 3D Void and Grid archive layout"
+            >
+              [ VIEW: {viewMode === "void" ? "3D VOID" : "GRID"} ]
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                audio.playClick(0.9);
+                onBack();
+              }}
+              className="text-white/70 hover:text-amber-400 font-bold tracking-wider transition-colors cursor-pointer text-[10px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+            >
+              [ ← RETURN TO REELS / ESC ]
+            </button>
+          </div>
         </div>
       </motion.div>
 
-      {/* 2. 3D FLOATING PARALLAX VOID (Memoized so shard hover never re-renders the 10-element void) */}
-      <ArchiveVoid
-        matchedIds={matchedIds}
-        onSelectProject={onSelectProject}
-        onHoverChange={handleHoverChange}
-      />
+      {/* 2. 3D FLOATING PARALLAX VOID OR COMPACT GRID */}
+      {viewMode === "void" ? (
+        <ArchiveVoid
+          matchedIds={matchedIds}
+          onSelectProject={onSelectProject}
+          onHoverChange={handleHoverChange}
+        />
+      ) : (
+        <div className="absolute inset-0 z-30 overflow-y-auto no-scrollbar px-[var(--margin)] pt-[calc(var(--pj-top)+12px)] pb-[calc(var(--pj-bottom)+24px)] bg-[#09090b]/95">
+          <div className="max-w-5xl mx-auto flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-crt-phosphor/20 pb-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {ARCHIVE_CATEGORIES.map((cat) => (
+                  <button
+                    key={`grid-${cat.id}`}
+                    type="button"
+                    aria-pressed={filter === cat.id}
+                    onClick={() => {
+                      audio.playClick(1.0);
+                      setFilter(cat.id);
+                    }}
+                    className={`text-[10px] sm:text-[11px] uppercase tracking-wider cursor-pointer py-1 px-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
+                      filter === cat.id
+                        ? "text-amber-400 font-bold phosphor-glow border-b border-amber-400"
+                        : "text-crt-phosphor/55 hover:text-white"
+                    }`}
+                  >
+                    [{cat.label}]
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playSwitch();
+                    setViewMode("void");
+                  }}
+                  className="text-amber-400 hover:text-white font-bold tracking-wider text-[10px] sm:text-xs cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+                >
+                  [ VIEW: 3D VOID ]
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playClick(0.9);
+                    onBack();
+                  }}
+                  className="text-white/75 hover:text-amber-400 font-bold tracking-wider text-[10px] sm:text-xs cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+                >
+                  [ ← ESC ]
+                </button>
+              </div>
+            </div>
+
+            {matchedTapes.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+                {matchedTapes.map((tape) => {
+                  const idx = TAPE_PROJECTS.findIndex((t) => t.id === tape.id);
+                  return (
+                    <button
+                      key={`grid-card-${tape.id}`}
+                      type="button"
+                      onClick={() => {
+                        audio.playClick(1.2);
+                        onSelectProject(idx);
+                      }}
+                      className="group text-left flex flex-col gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded-sm"
+                    >
+                      <div className="relative w-full aspect-[130/196] bg-[#141210] rounded-sm border border-crt-phosphor/30 group-hover:border-amber-400 overflow-hidden transition-colors">
+                        <img
+                          src={`/tapes/${tape.id}-front.webp?v=${tape.wearSeed}`}
+                          alt={tape.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover contrast-[1.06] group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[9px] text-crt-phosphor/60 tracking-wider">
+                        <span className="text-amber-400 font-bold">{tape.code}</span>
+                        <span>{tape.meta.duration}</span>
+                      </div>
+                      <span className="font-bit text-sm sm:text-base font-bold uppercase text-crt-phosphor group-hover:text-white leading-tight line-clamp-1">
+                        {tape.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="border border-crt-phosphor/20 p-8 text-center flex flex-col items-center gap-3">
+                <span className="text-red-400 font-bold text-xs tracking-widest">
+                  [NO MATCHING BRAINDANCE SHARDS]
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    audio.playClick(1.0);
+                    setFilter("all");
+                    setQuery("");
+                  }}
+                  className="text-amber-400 hover:text-white font-bold text-xs uppercase cursor-pointer"
+                >
+                  [ RESET FILTERS ]
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 3. SUBTLE CRT SCANLINE VIGNETTE OVERLAY */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/60 via-transparent to-black/60 z-20" />
