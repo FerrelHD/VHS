@@ -258,13 +258,15 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
                 const isSelected = activeBulletin.id === b.id;
 
                 return (
-                  <div
+                  <button
                     key={b.id}
+                    type="button"
+                    aria-pressed={isSelected}
                     onClick={() => {
                       audio.playClick(1.1);
                       setActiveId(b.id);
                     }}
-                    className={`py-1.5 px-2 transition-all cursor-pointer border-l-2 border-b border-b-crt-phosphor/15 ${
+                    className={`w-full text-left py-1.5 px-2 transition-all cursor-pointer border-l-2 border-b border-b-crt-phosphor/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 ${
                       isSelected
                         ? "text-white phosphor-glow bg-white/[0.05] border-l-amber-400 pl-2.5"
                         : "text-crt-phosphor/60 hover:text-white hover:bg-white/[0.015] border-l-transparent"
@@ -280,7 +282,7 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
                     <h3 className="font-bit text-sm sm:text-base md:text-lg font-bold uppercase leading-tight line-clamp-1">
                       {b.headline}
                     </h3>
-                  </div>
+                  </button>
                 );
               })}
             </div>
