@@ -400,13 +400,13 @@ export function WorkDetailView({
             <div className="grid grid-cols-2 gap-2.5 border-y border-crt-phosphor/20 py-2 sm:py-2.5 text-[10px] sm:text-[11px]">
               <div>
                 <span className="text-crt-phosphor/40 block text-[9px] sm:text-[10px] tracking-wider">
-                  {tape.id.startsWith("ep-") ? "FEATURED CHARACTER" : "ROLE"}
+                  FEATURED CHARACTER
                 </span>
                 <span className="text-crt-phosphor font-bold truncate block">{tape.role}</span>
               </div>
               <div>
                 <span className="text-crt-phosphor/40 block text-[9px] sm:text-[10px] tracking-wider">
-                  {tape.id.startsWith("ep-") ? "KEY SOUNDTRACK" : "DISCIPLINE"}
+                  KEY SOUNDTRACK
                 </span>
                 <span className="text-crt-phosphor font-bold truncate block">
                   {tape.client}
@@ -516,7 +516,7 @@ export function WorkDetailView({
 
             <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-crt-phosphor/50 tracking-widest uppercase z-10">
               <span className="w-1.5 h-1.5 bg-crt-phosphor/70 inline-block" />
-              <span>{tape.id.startsWith("ep-") ? "01 • THE INCITING INCIDENT" : "01 • THE CHALLENGE"}</span>
+              <span>01 • THE INCITING INCIDENT</span>
             </div>
 
             <h2 className="font-bit text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-crt-phosphor phosphor-glow uppercase z-10">
@@ -528,7 +528,7 @@ export function WorkDetailView({
             </p>
 
             <div className="mt-2 text-[10px] text-amber-400 font-bold tracking-wider z-10 font-mono">
-              <span>{tape.id.startsWith("ep-") ? "[ INCIDENT DOSSIER ]" : "[ CORE ARCHIVAL DIRECTION ]"}</span>
+              <span>[ INCIDENT DOSSIER ]</span>
             </div>
           </section>
         )}
@@ -598,7 +598,7 @@ export function WorkDetailView({
 
             <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-crt-phosphor/50 tracking-widest uppercase z-10">
               <span className="w-1.5 h-1.5 bg-crt-phosphor/70 inline-block" />
-              <span>{tape.id.startsWith("ep-") ? "02 • CLIMAX & TURNING POINT" : "02 • ARCHITECTURE & METRICS"}</span>
+              <span>02 • CLIMAX & TURNING POINT</span>
             </div>
 
             <h2 className="font-bit text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-crt-phosphor phosphor-glow uppercase z-10">
@@ -677,11 +677,11 @@ export function WorkDetailView({
 
           <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-crt-phosphor/50 tracking-widest uppercase z-10">
             <span className="w-1.5 h-1.5 bg-crt-phosphor/70 inline-block" />
-            <span>{tape.id.startsWith("ep-") ? "03 • DIALOGUE & AFTERMATH" : "03 • CORE ENGINE & STACK"}</span>
+            <span>03 • DIALOGUE & AFTERMATH</span>
           </div>
 
           <h2 className="font-bit text-2xl sm:text-3xl md:text-4xl font-bold leading-tight text-crt-phosphor phosphor-glow uppercase z-10">
-            {tape.id.startsWith("ep-") ? "ICONIC DIALOGUE" : "CORE TECHNOLOGIES"}
+            ICONIC DIALOGUE
           </h2>
 
           <p className="text-[11px] sm:text-xs text-crt-phosphor/80 leading-relaxed z-10">
@@ -765,13 +765,15 @@ export function WorkDetailView({
 
         {/* 8. ADVANCE TO NEXT REEL - Pure Physical Tape Cover Poster (Zero boxed text card) */}
         <section className="pj-screen-height flex items-center justify-center py-8 md:py-0 pr-6 sm:pr-12 md:pr-24 pl-6 sm:pl-8 flex-shrink-0">
-          <div
+          <button
+            type="button"
             data-parallax="true"
             onClick={() => {
               audio.playClick(1.2);
               onNextProject();
             }}
-            className="flex flex-col items-center gap-4 cursor-pointer group will-change-transform select-none"
+            aria-label={`Advance to next reel: ${nextTape.code} ${nextTape.title}`}
+            className="flex flex-col items-center gap-4 cursor-pointer group will-change-transform select-none bg-transparent border-0 p-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             {/* Physical VHS Sleeve Poster */}
             <div className="relative w-[190px] sm:w-[220px] aspect-[130/196] rounded-sm overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.8)] border border-crt-phosphor/40 transition-all duration-500 group-hover:scale-105 group-hover:border-white group-hover:shadow-[0_0_35px_rgba(236,233,225,0.4)]">
@@ -804,7 +806,7 @@ export function WorkDetailView({
                 [ ADVANCE REEL ↗ ]
               </div>
             </div>
-          </div>
+          </button>
         </section>
       </div>
 
