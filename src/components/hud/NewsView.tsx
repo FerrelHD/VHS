@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   N54_HEADLINES,
   N54_BULLETINS,
@@ -27,6 +27,7 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | NewsCategory>("ALL");
   const [activeId, setActiveId] = useState<string>(N54_BULLETINS[0].id);
+  const [autoCycle, setAutoCycle] = useState(false);
 
   // Apply authentic CRT curvature
   useCrtBend(0.09, containerRef);
@@ -40,6 +41,50 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
     filteredBulletins.find((b) => b.id === activeId) ||
     filteredBulletins[0] ||
     N54_BULLETINS[0];
+
+  // Optional auto-cycle broadcast reel every 7 seconds
+  useEffect(() => {
+    if (!autoCycle || filteredBulletins.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveId((prev) => {
+        const idx = filteredBulletins.findIndex((b) => b.id === prev);
+        const next = filteredBulletins[(idx + 1) % filteredBulletins.length];
+        return next ? next.id : prev;
+      });
+    }, 7000);
+    return () => clearInterval(timer);
+  }, [autoCycle, filteredBulletins]);
+
+  // Keyboard cycling through dispatch archive
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (filteredBulletins.length <= 1) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
+
+      const idx = filteredBulletins.findIndex((b) => b.id === activeBulletin.id);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = filteredBulletins[(idx + 1) % filteredBulletins.length];
+        if (next) {
+          audio.playClick(1.1);
+          setActiveId(next.id);
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev =
+          filteredBulletins[
+            (idx - 1 + filteredBulletins.length) % filteredBulletins.length
+          ];
+        if (prev) {
+          audio.playClick(1.1);
+          setActiveId(prev.id);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [filteredBulletins, activeBulletin.id]);
 
   return (
     <div
@@ -66,16 +111,29 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-[9px] sm:text-[10px] text-crt-phosphor/50 tracking-wider">
+            <span className="hidden sm:inline text-[9px] sm:text-[10px] text-crt-phosphor/50 tracking-wider">
               FEED FREQUENCY: 142.85 MHZ
             </span>
+            <button
+              type="button"
+              aria-pressed={autoCycle}
+              onClick={() => {
+                audio.playSwitch();
+                setAutoCycle((prev) => !prev);
+              }}
+              className={`text-[9px] sm:text-[10px] font-bold tracking-wider transition-colors cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
+                autoCycle ? "text-emerald-400" : "text-crt-phosphor/65 hover:text-white"
+              }`}
+            >
+              [ AUTO-CYCLE: {autoCycle ? "ON" : "OFF"} ]
+            </button>
             <button
               type="button"
               onClick={() => {
                 audio.playClick(0.9);
                 onBack();
               }}
-              className="text-white hover:text-amber-400 font-bold tracking-wider transition-colors cursor-pointer text-[10px] sm:text-xs py-1"
+              className="text-white hover:text-amber-400 font-bold tracking-wider transition-colors cursor-pointer text-[10px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
             >
               [ ← RETURN / ESC ]
             </button>
