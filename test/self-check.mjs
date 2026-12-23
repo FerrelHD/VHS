@@ -153,6 +153,14 @@ for (const asset of [
   assertPublicAssetExists(asset, "core CRT/VHS asset");
 }
 
+// 6. URL deep-link routes & SEO metadata routes
+const urlStateSource = readSource("src/lib/urlState.ts");
+for (const view of ["deck", "work", "archive", "crew", "news", "credits"]) {
+  assert.ok(urlStateSource.includes(`"${view}"`), `urlState.ts must support view: ${view}`);
+}
+assert.ok(fs.existsSync(path.join(ROOT, "src/app/robots.ts")), "src/app/robots.ts must exist");
+assert.ok(fs.existsSync(path.join(ROOT, "src/app/sitemap.ts")), "src/app/sitemap.ts must exist");
+
 console.log(
-  `✓ All OldTape checks passed (math invariants, ${episodeIds.length} tapes, ${shotUrls.length} stills, ${charIds.length} crew dossiers, ${newsIds.length} N54 bulletins).`
+  `✓ All OldTape checks passed (math invariants, ${episodeIds.length} tapes, ${shotUrls.length} stills, ${charIds.length} crew dossiers, ${newsIds.length} N54 bulletins, URL & SEO routes).`
 );
