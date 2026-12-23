@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "motion/react";
 import {
   CHARACTERS,
   CHARACTER_STATUSES,
@@ -15,6 +16,7 @@ interface CrewViewProps {
   initialCharacterId?: string;
   onBack: () => void;
   onSelectEpisode?: (episodeId: string) => void;
+  onCharacterChange?: (characterId: string) => void;
 }
 
 const STATUS_STYLE: Record<CharacterDossier["status"], string> = {
@@ -32,6 +34,7 @@ export function CrewView({
   initialCharacterId,
   onBack,
   onSelectEpisode,
+  onCharacterChange,
 }: CrewViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -42,6 +45,11 @@ export function CrewView({
   const [query, setQuery] = useState("");
 
   useCrtBend(0.09, containerRef);
+
+  const selectCharacter = (id: string) => {
+    setActiveId(id);
+    onCharacterChange?.(id);
+  };
 
   useEffect(() => {
     if (initialCharacterId && CHARACTERS.some((c) => c.id === initialCharacterId)) {
@@ -71,6 +79,12 @@ export function CrewView({
     filteredCharacters.find((c) => c.id === activeId) ||
     filteredCharacters[0] ||
     null;
+
+  useEffect(() => {
+    if (active) {
+      onCharacterChange?.(active.id);
+    }
+  }, [active, onCharacterChange]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -209,7 +223,7 @@ export function CrewView({
                   aria-pressed={isSelected}
                   onClick={() => {
                     audio.playClick(1.1);
-                    setActiveId(char.id);
+                    selectCharacter(char.id);
                   }}
                   className={`shrink-0 px-2.5 py-1.5 text-[10px] uppercase tracking-wider border rounded-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 ${
                     isSelected
@@ -228,7 +242,13 @@ export function CrewView({
         {active ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Left: Active Operative Dossier */}
-          <div className="lg:col-span-8 flex flex-col gap-4">
+          <motion.div
+            key={active.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="lg:col-span-8 flex flex-col gap-4"
+          >
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
               {/* CRT Portrait Frame */}
               <div className="relative w-36 sm:w-44 aspect-[3/4] bg-[#0d0d10] border border-crt-phosphor/30 rounded-sm overflow-hidden shrink-0 shadow-[0_14px_30px_rgba(0,0,0,0.8)] group">
@@ -352,7 +372,7 @@ export function CrewView({
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
 
           {/* Right: Operative Roster Selector (Desktop sidebar) */}
           <div className="hidden lg:flex lg:col-span-4 flex-col gap-1.5">
