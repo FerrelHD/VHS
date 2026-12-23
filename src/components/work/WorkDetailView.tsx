@@ -41,12 +41,32 @@ export function WorkDetailView({
   const scrollContentRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const jumpToTargetRef = useRef<(ratio: number) => void>(() => {});
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
 
-  // Close lightbox when switching to another episode
+  // Close lightbox and reset copy state when switching to another episode
   useEffect(() => {
     setLightboxIndex(null);
+    setLinkCopied(false);
   }, [tape.id]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyShardLink = () => {
+    audio.playClick(1.25);
+    const shareUrl = `${window.location.origin}/?view=work&tape=${encodeURIComponent(tape.id)}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setLinkCopied(true);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setLinkCopied(false), 2000);
+  };
 
   // Apply Option B authentic CRT barrel distortion curvature (k = 0.09) matching home deck
   useCrtBend(0.09, scrollWrapperRef);
@@ -419,6 +439,15 @@ export function WorkDetailView({
                   <span>[ SOURCE CODE ↗ ]</span>
                 </a>
               )}
+
+              <button
+                type="button"
+                onClick={handleCopyShardLink}
+                className="text-amber-400 hover:text-white font-bold tracking-wider transition-colors cursor-pointer text-[11px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+                aria-label={`Copy shareable link for ${tape.code} ${tape.title}`}
+              >
+                {linkCopied ? "[ LINK COPIED ]" : "[ SHARE SHARD ]"}
+              </button>
 
               {onPrevProject && (
                 <button
