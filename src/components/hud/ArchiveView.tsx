@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useRef, useState, CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, CSSProperties } from "react";
 import { motion } from "motion/react";
 import { TAPE_PROJECTS, ARCHIVE_CATEGORIES, ArchiveCategoryFilter } from "@/data/tapes";
 import { audio } from "@/lib/audio";
@@ -27,11 +27,11 @@ const SHARD_COORDINATES = [
 ];
 
 const ArchiveVoid = memo(function ArchiveVoid({
-  filter,
+  matchedIds,
   onSelectProject,
   onHoverChange,
 }: {
-  filter: ArchiveCategoryFilter;
+  matchedIds: Set<string>;
   onSelectProject: (index: number) => void;
   onHoverChange: (index: number | null) => void;
 }) {
@@ -50,7 +50,7 @@ const ArchiveVoid = memo(function ArchiveVoid({
           rotX: 0,
           rotate: 0,
         };
-        const isMatch = filter === "all" || tape.categoryFilter === filter;
+        const isMatch = matchedIds.has(tape.id);
 
         return (
           <FloatingElement
@@ -126,20 +126,53 @@ const ArchiveVoid = memo(function ArchiveVoid({
  */
 export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
   const [filter, setFilter] = useState<ArchiveCategoryFilter>("all");
+  const [query, setQuery] = useState("");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Apply authentic CRT barrel distortion curvature
   useCrtBend(0.09, containerRef);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+      if (e.key === "/" && !inInput) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const handleHoverChange = useCallback((idx: number | null) => {
     setHoveredIndex((prev) => (prev === idx ? prev : idx));
   }, []);
 
-  const activeCount =
-    filter === "all"
-      ? TAPE_PROJECTS.length
-      : TAPE_PROJECTS.filter((t) => t.categoryFilter === filter).length;
+  const matchedTapes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return TAPE_PROJECTS.filter((t) => {
+      if (filter !== "all" && t.categoryFilter !== filter) return false;
+      if (!q) return true;
+      return (
+        t.code.toLowerCase().includes(q) ||
+        t.title.toLowerCase().includes(q) ||
+        t.headline.toLowerCase().includes(q) ||
+        t.role.toLowerCase().includes(q) ||
+        t.client.toLowerCase().includes(q) ||
+        t.tags.some((tag) => tag.toLowerCase().includes(q))
+      );
+    });
+  }, [filter, query]);
+
+  const matchedIds = useMemo(
+    () => new Set(matchedTapes.map((t) => t.id)),
+    [matchedTapes]
+  );
+
+  const activeCount = matchedTapes.length;
 
   return (
     <div
@@ -182,11 +215,12 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={filter === cat.id}
                 onClick={() => {
                   audio.playClick(1.0);
                   setFilter(cat.id);
                 }}
-                className={`text-[10px] sm:text-[11px] uppercase tracking-wider transition-all cursor-pointer py-1 px-1.5 ${
+                className={`text-[10px] sm:text-[11px] uppercase tracking-wider transition-all cursor-pointer py-1 px-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
                   filter === cat.id
                     ? "text-amber-400 font-bold phosphor-glow border-b border-amber-400"
                     : "text-crt-phosphor/50 hover:text-white"
@@ -195,6 +229,35 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
                 [{cat.label}]
               </button>
             ))}
+          </div>
+
+          {/* Search Shards Input */}
+          <div className="pointer-events-auto flex items-center justify-center gap-2 pt-1 w-full max-w-xs">
+            <label htmlFor="archive-search" className="sr-only">
+              Search braindance shards
+            </label>
+            <input
+              id="archive-search"
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="SEARCH EPISODE / CHARACTER / TAG ( / )"
+              className="w-full bg-black/60 border border-crt-phosphor/25 focus:border-amber-400/80 px-2.5 py-1 text-[10px] sm:text-[11px] text-crt-phosphor placeholder:text-crt-phosphor/35 uppercase tracking-wider text-center focus:outline-none rounded-sm"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playClick(0.9);
+                  setQuery("");
+                }}
+                className="text-[10px] text-crt-phosphor/60 hover:text-white cursor-pointer py-1 px-1 shrink-0"
+                aria-label="Clear shard search"
+              >
+                [CLR]
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2 pt-0.5 text-[9px] sm:text-[10px] text-crt-phosphor/40">
@@ -216,7 +279,7 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
 
       {/* 2. 3D FLOATING PARALLAX VOID (Memoized so shard hover never re-renders the 10-element void) */}
       <ArchiveVoid
-        filter={filter}
+        matchedIds={matchedIds}
         onSelectProject={onSelectProject}
         onHoverChange={handleHoverChange}
       />
