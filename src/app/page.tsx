@@ -10,6 +10,7 @@ import { AppFooter } from "@/components/hud/AppFooter";
 import { TapeSubtitle } from "@/components/hud/TapeSubtitle";
 import { WorkDetailView } from "@/components/work/WorkDetailView";
 import { ArchiveView } from "@/components/hud/ArchiveView";
+import { CrewView } from "@/components/hud/CrewView";
 import { NewsView } from "@/components/hud/NewsView";
 import { ContactView } from "@/components/hud/ContactView";
 import { VhsLoader } from "@/components/hud/VhsLoader";
@@ -27,6 +28,7 @@ const TapeDeck = dynamic(
 export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [activeView, setActiveView] = useState<ActiveSection>("deck");
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(undefined);
   const [isGlitching, setIsGlitching] = useState(false);
 
   // Entrance & Loading state choreography:
@@ -122,6 +124,19 @@ export default function Home() {
     transitionToView("work");
   }, [transitionToView]);
 
+  const handleSelectEpisodeById = useCallback((episodeId: string) => {
+    const idx = TAPE_PROJECTS.findIndex((t) => t.id === episodeId);
+    if (idx !== -1) {
+      setCurrentIndex(idx);
+      transitionToView("work");
+    }
+  }, [transitionToView]);
+
+  const handleOpenCharacter = useCallback((characterId?: string) => {
+    setSelectedCharacterId(characterId);
+    transitionToView("crew");
+  }, [transitionToView]);
+
   // Keyboard shortcut: Escape returns to carousel deck from sub-views
   useEffect(() => {
     if (activeView === "deck") return;
@@ -179,6 +194,9 @@ export default function Home() {
             onArchiveClick={() =>
               transitionToView(activeView === "archive" ? "deck" : "archive")
             }
+            onCrewClick={() =>
+              transitionToView(activeView === "crew" ? "deck" : "crew")
+            }
             onNewsClick={() =>
               transitionToView(activeView === "news" ? "deck" : "news")
             }
@@ -219,6 +237,17 @@ export default function Home() {
             <ArchiveView
               onBack={handleBackToCarousel}
               onSelectProject={handleSelectFromArchive}
+            />
+          </div>
+        )}
+
+        {/* 3d. Crew / Edgerunners Operative Dossiers View */}
+        {activeView === "crew" && (
+          <div className="absolute inset-0 z-20 pointer-events-auto">
+            <CrewView
+              initialCharacterId={selectedCharacterId}
+              onBack={handleBackToCarousel}
+              onSelectEpisode={handleSelectEpisodeById}
             />
           </div>
         )}

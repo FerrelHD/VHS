@@ -5,12 +5,13 @@ import { motion } from "motion/react";
 import { audio } from "@/lib/audio";
 import { Reveal } from "./Reveal";
 
-export type ActiveSection = "deck" | "work" | "profile" | "archive" | "news" | "contact" | "credits";
+export type ActiveSection = "deck" | "work" | "profile" | "archive" | "crew" | "news" | "contact" | "credits";
 
 interface AppHeaderProps {
   activeView: ActiveSection;
   onHomeClick?: () => void;
   onArchiveClick?: () => void;
+  onCrewClick?: () => void;
   onNewsClick?: () => void;
   onContactClick?: () => void;
   intro?: boolean;
@@ -43,12 +44,14 @@ export function AppHeader({
   activeView,
   onHomeClick,
   onArchiveClick,
+  onCrewClick,
   onNewsClick,
   onContactClick,
   intro = true,
 }: AppHeaderProps) {
   const isHomeActive = activeView === "deck" || activeView === "work";
   const isArchiveActive = activeView === "archive";
+  const isCrewActive = activeView === "crew";
   const isNewsActive = activeView === "news";
   const isCreditsActive = activeView === "contact" || activeView === "credits";
 
@@ -130,6 +133,30 @@ export function AppHeader({
               />
             )}
             <span>ARCHIVE</span>
+          </button>
+        </Reveal>
+
+        <Reveal on={intro} i={3} inline>
+          <button
+            type="button"
+            onClick={() => {
+              audio.playClick(1.0);
+              onCrewClick?.();
+            }}
+            className={`flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer tracking-wider whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
+              isCrewActive
+                ? "text-white font-bold phosphor-glow"
+                : "text-crt-phosphor/60 hover:text-white"
+            }`}
+          >
+            {isCrewActive && (
+              <motion.span
+                layoutId="nav-active-indicator"
+                className="w-2 h-2 sm:w-2.5 sm:h-2.5 inline-block bg-crt-phosphor shadow-[0_0_8px_rgba(235,235,230,0.85)] shrink-0"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            <span>CREW</span>
           </button>
         </Reveal>
 
