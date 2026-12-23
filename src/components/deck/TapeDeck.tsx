@@ -270,6 +270,19 @@ export function TapeDeck({
       } else if ((e.key === "Enter" || e.key === " ") && !isInteractive) {
         e.preventDefault();
         onOpenProject(TAPE_PROJECTS[currentIndex]);
+      } else if (!isInteractive && !e.metaKey && !e.ctrlKey && !e.altKey && /^[0-9]$/.test(e.key)) {
+        const targetIdx = e.key === "0" ? 9 : Number(e.key) - 1;
+        if (targetIdx < TAPE_PROJECTS.length) {
+          e.preventDefault();
+          wakeUp();
+          const N = TAPE_PROJECTS.length;
+          const currentSlot = Math.round(targetOffsetRef.current / VHS_METRICS.SLOT_SPACING);
+          const currentNorm = ((currentSlot % N) + N) % N;
+          let diff = targetIdx - currentNorm;
+          if (diff > N / 2) diff -= N;
+          if (diff < -N / 2) diff += N;
+          snapToSlot(currentSlot + diff);
+        }
       }
     };
 
