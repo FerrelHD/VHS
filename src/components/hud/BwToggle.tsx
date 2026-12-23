@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { audio } from "@/lib/audio";
 import { emitVcrOsd } from "./VcrOsdToast";
 
@@ -21,6 +21,7 @@ function applyColorMode(mode: CrtColorMode) {
 
 export function BwToggle() {
   const [mode, setMode] = useState<CrtColorMode>("clr");
+  const modeRef = useRef<CrtColorMode>("clr");
 
   useEffect(() => {
     try {
@@ -31,6 +32,7 @@ export function BwToggle() {
           : saved === "amber"
           ? "amber"
           : "clr";
+      modeRef.current = initial;
       setMode(initial);
       applyColorMode(initial);
     } catch {
@@ -40,17 +42,17 @@ export function BwToggle() {
 
   const cycleMode = useCallback(() => {
     audio.playSwitch();
-    setMode((prev) => {
-      const next = MODE_ORDER[(MODE_ORDER.indexOf(prev) + 1) % MODE_ORDER.length];
-      applyColorMode(next);
-      try {
-        localStorage.setItem("oldtape_bw", next);
-      } catch {
-        // Storage unavailable
-      }
-      emitVcrOsd(MODE_META[next].osd);
-      return next;
-    });
+    const next =
+      MODE_ORDER[(MODE_ORDER.indexOf(modeRef.current) + 1) % MODE_ORDER.length];
+    modeRef.current = next;
+    setMode(next);
+    applyColorMode(next);
+    try {
+      localStorage.setItem("oldtape_bw", next);
+    } catch {
+      // Storage unavailable
+    }
+    emitVcrOsd(MODE_META[next].osd);
   }, []);
 
   useEffect(() => {

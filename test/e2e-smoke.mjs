@@ -19,23 +19,23 @@ async function run() {
   await page.waitForTimeout(1800);
 
   // 2. Test Archive view + Story Arc filter + Grid view
-  await page.getByRole("button", { name: "ARCHIVE" }).click();
+  await page.getByRole("button", { name: "ARCHIVE", exact: true }).click();
   await page.waitForSelector("text=BRAINDANCE VAULT");
-  await page.getByRole("button", { name: "[ACT III: ENDGAME]" }).click();
+  await page.getByRole("button", { name: "[ACT III: ENDGAME]", exact: true }).click();
   await page.waitForSelector("text=SHOWING 4 OF 10 SHARDS");
   await page.getByRole("button", { name: /Toggle between 3D Void and Grid/i }).click();
   await page.waitForSelector("text=MY MOON MY MAN");
 
   // 3. Test Crew Dossiers view + status filter + operative switch
-  await page.getByRole("button", { name: "CREW" }).click();
+  await page.getByRole("button", { name: "CREW", exact: true }).click();
   await page.waitForSelector("text=EDGERUNNERS CREW DOSSIERS");
-  await page.getByRole("button", { name: "[SURVIVED]" }).click();
+  await page.getByRole("button", { name: "[SURVIVED]", exact: true }).click();
   await page.waitForSelector("text=Lucy Kushinada");
 
   // 4. Test N54 News Watch view + WEATHER filter
-  await page.getByRole("button", { name: "NEWS" }).click();
+  await page.getByRole("button", { name: "NEWS", exact: true }).click();
   await page.waitForSelector("text=NIGHT CITY NEWS WATCH");
-  await page.getByRole("button", { name: "[WEATHER]" }).click();
+  await page.getByRole("button", { name: "[WEATHER]", exact: true }).click();
   await page.waitForSelector("text=ACID RAIN ADVISORY");
 
   // 5. Test Deep Link into Episode 10 + StillLightbox

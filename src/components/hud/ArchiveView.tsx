@@ -190,7 +190,8 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
       className="absolute inset-0 select-none font-mono text-crt-phosphor overflow-hidden"
       tabIndex={0}
     >
-      {/* 1. CENTRAL COMMAND HUD (Always visible in center with phosphor glow) */}
+      {/* 1. CENTRAL COMMAND HUD (Visible in 3D Void mode) */}
+      {viewMode === "void" && (
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -322,6 +323,7 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
           </div>
         </div>
       </motion.div>
+      )}
 
       {/* 2. 3D FLOATING PARALLAX VOID OR COMPACT GRID */}
       {viewMode === "void" ? (
