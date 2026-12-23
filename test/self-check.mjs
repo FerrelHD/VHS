@@ -1,9 +1,37 @@
-import assert from "node:assert";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
-// 1. Math verification
-const K = 0.16;
-const FADE = 0.12;
-const ARC_RADIUS = 950;
+const ROOT = process.cwd();
+const PUBLIC_DIR = path.join(ROOT, "public");
+
+function readSource(relPath) {
+  return fs.readFileSync(path.join(ROOT, relPath), "utf8");
+}
+
+function assertPublicAssetExists(webPath, context) {
+  const cleanPath = webPath.split("?")[0].replace(/^\/+/, "");
+  const fullPath = path.join(PUBLIC_DIR, cleanPath);
+  assert.ok(fs.existsSync(fullPath), `Missing public asset (${context}): ${webPath}`);
+}
+
+// 1. Math constants & invariants synced with src/lib/math.ts
+const mathSource = readSource("src/lib/math.ts");
+const kMatch = mathSource.match(/K:\s*([0-9.]+)/);
+const arcRadiusMatch = mathSource.match(/ARC_RADIUS:\s*([0-9.]+)/);
+const slotSpacingMatch = mathSource.match(/SLOT_SPACING:\s*([0-9.]+)/);
+
+assert.ok(kMatch, "CRT_CONSTANTS.K must be defined in src/lib/math.ts");
+assert.ok(arcRadiusMatch, "VHS_METRICS.ARC_RADIUS must be defined in src/lib/math.ts");
+assert.ok(slotSpacingMatch, "VHS_METRICS.SLOT_SPACING must be defined in src/lib/math.ts");
+
+const K = Number(kMatch[1]);
+const ARC_RADIUS = Number(arcRadiusMatch[1]);
+const SLOT_SPACING = Number(slotSpacingMatch[1]);
+
+assert.strictEqual(K, 0.07, "CRT_CONSTANTS.K must equal 0.07");
+assert.strictEqual(ARC_RADIUS, 900, "VHS_METRICS.ARC_RADIUS must equal 900");
+assert.strictEqual(SLOT_SPACING, 210, "VHS_METRICS.SLOT_SPACING must equal 210");
 
 function onArc(offset, arcRadius = ARC_RADIUS) {
   const angle = offset / arcRadius;
@@ -14,51 +42,117 @@ function onArc(offset, arcRadius = ARC_RADIUS) {
   };
 }
 
-function unbendPoint(screenX, screenY, rect, k = K) {
-  const cx = rect.width / 2;
-  const cy = rect.height / 2;
-  const nx = (screenX - rect.left - cx) / cx;
-  const ny = (screenY - rect.top - cy) / cy;
-  return {
-    x: rect.left + cx + nx * (1 + k * ny * ny) * cx,
-    y: rect.top + cy + ny * (1 + k * nx * nx) * cy,
-  };
-}
-
 function expDecay(current, target, speed, dt) {
   return target + (current - target) * Math.exp(-speed * dt);
 }
 
-// Test 1: onArc at offset 0
+function smoothEntranceEase(t) {
+  const clamped = Math.max(0, Math.min(1, t));
+  const oneMinusT2 = 1 - clamped * clamped;
+  return 1 - oneMinusT2 * oneMinusT2 * oneMinusT2;
+}
+
 const center = onArc(0);
 assert.strictEqual(center.x, 0, "Center X must be 0");
 assert.strictEqual(center.dropZ, 0, "Center dropZ must be 0");
 assert.strictEqual(center.rotationY, 0, "Center rotationY must be 0");
 
-// Test 2: onArc with positive offset
-const right = onArc(100);
-assert(right.x > 0, "Right X must be positive");
-assert(right.dropZ > 0, "Right dropZ must be positive (dropping back into Z)");
-assert(right.rotationY > 0, "Right rotation must be positive");
+const right = onArc(SLOT_SPACING);
+assert.ok(right.x > 0, "Positive offset X must be > 0");
+assert.ok(right.dropZ > 0, "Positive offset dropZ must curve backward");
+assert.ok(right.rotationY > 0, "Positive offset rotationY must be > 0");
 
-// Test 3: unbendPoint center remains center
-const rect = { left: 0, top: 0, width: 800, height: 600 };
-const unbentCenter = unbendPoint(400, 300, rect);
-assert.strictEqual(Math.round(unbentCenter.x), 400, "Unbent center X must equal 400");
-assert.strictEqual(Math.round(unbentCenter.y), 300, "Unbent center Y must equal 300");
+const left = onArc(-SLOT_SPACING);
+assert.strictEqual(Math.round(left.x), -Math.round(right.x), "Arc X must be symmetric");
+assert.strictEqual(Math.round(left.dropZ), Math.round(right.dropZ), "Arc dropZ must be symmetric");
 
-// Test 4: unbendPoint corner gets expanded by K=0.16
-const corner = unbendPoint(800, 600, rect);
-// nx = 1, ny = 1 -> nx * (1 + 0.16) = 1.16 -> x = 400 + 1.16 * 400 = 864
-assert.strictEqual(Math.round(corner.x), 864, "Corner X must be distorted by factor 1.16");
-assert.strictEqual(Math.round(corner.y), 648, "Corner Y must be distorted by factor 1.16");
-
-// Test 5: expDecay convergence
-let val = 0;
+let decayVal = 0;
 for (let i = 0; i < 60; i++) {
-  val = expDecay(val, 100, 10, 1 / 60);
+  decayVal = expDecay(decayVal, 100, 10, 1 / 60);
 }
-assert(Math.abs(val - 100) < 0.1, "Exponential decay should converge to 100");
+assert.ok(Math.abs(decayVal - 100) < 0.1, "expDecay must converge within 1 second");
 
-console.log("✓ All OldTape mathematical invariant checks passed cleanly!");
+assert.strictEqual(smoothEntranceEase(0), 0, "smoothEntranceEase(0) must be 0");
+assert.strictEqual(smoothEntranceEase(1), 1, "smoothEntranceEase(1) must be 1");
+assert.ok(
+  smoothEntranceEase(0.25) < smoothEntranceEase(0.5) &&
+    smoothEntranceEase(0.5) < smoothEntranceEase(0.75),
+  "smoothEntranceEase must be strictly increasing on (0, 1)"
+);
 
+// 2. Episode data & public asset integrity (src/data/tapes.ts)
+const tapesSource = readSource("src/data/tapes.ts");
+const episodeIds = [...tapesSource.matchAll(/"id":\s*"(ep-\d+)"/g)].map((m) => m[1]);
+assert.strictEqual(episodeIds.length, 10, "TAPE_PROJECTS must contain exactly 10 episodes");
+assert.strictEqual(new Set(episodeIds).size, 10, "Episode IDs must be unique");
+
+for (const id of episodeIds) {
+  assertPublicAssetExists(`/tapes/${id}-front.webp`, `${id} front sleeve`);
+  assertPublicAssetExists(`/tapes/${id}-spine.webp`, `${id} spine sleeve`);
+}
+
+const shotUrls = [...tapesSource.matchAll(/"mediaUrl":\s*"([^"]+)"/g)].map((m) => m[1]);
+assert.ok(shotUrls.length >= 40, "Expected at least 40 curated episode stills");
+for (const shotUrl of shotUrls) {
+  assertPublicAssetExists(shotUrl, "episode still");
+}
+
+const arcFilters = [...tapesSource.matchAll(/"categoryFilter":\s*"([^"]+)"/g)].map((m) => m[1]);
+for (const arc of arcFilters) {
+  assert.ok(["act-1", "act-2", "act-3"].includes(arc), `Unexpected story arc filter: ${arc}`);
+}
+
+// 3. Character dossiers & portraits integrity (src/data/characters.ts)
+const charsSource = readSource("src/data/characters.ts");
+const charIds = [...charsSource.matchAll(/id:\s*"([a-z0-9-]+)",\s*\r?\n\s*code:\s*"EDG-\d+"/g)].map(
+  (m) => m[1]
+);
+assert.strictEqual(charIds.length, 11, "CHARACTERS must contain 11 Edgerunners operatives");
+assert.strictEqual(new Set(charIds).size, 11, "Character IDs must be unique");
+
+const portraitUrls = [...charsSource.matchAll(/image:\s*"(\/characters\/[^"]+)"/g)].map((m) => m[1]);
+assert.strictEqual(portraitUrls.length, 11, "All 11 characters must reference a portrait image");
+for (const portrait of portraitUrls) {
+  assertPublicAssetExists(portrait, "character portrait");
+}
+
+const episodeSet = new Set(episodeIds);
+const charEpisodeMatches = [...charsSource.matchAll(/relatedEpisodes:\s*\[([^\]]+)\]/g)];
+assert.strictEqual(charEpisodeMatches.length, 11, "All 11 characters must define relatedEpisodes");
+for (const match of charEpisodeMatches) {
+  const refs = [...match[1].matchAll(/"(ep-\d+)"/g)].map((m) => m[1]);
+  assert.ok(refs.length > 0, "Each character must reference at least one episode");
+  for (const ref of refs) {
+    assert.ok(episodeSet.has(ref), `Invalid character relatedEpisode reference: ${ref}`);
+  }
+}
+
+// 4. N54 News Watch integrity (src/data/news.ts)
+const newsSource = readSource("src/data/news.ts");
+const newsIds = [...newsSource.matchAll(/id:\s*"(n54-\d+)"/g)].map((m) => m[1]);
+assert.ok(newsIds.length >= 6, "N54_BULLETINS must contain at least 6 dispatches");
+assert.strictEqual(new Set(newsIds).size, newsIds.length, "News bulletin IDs must be unique");
+assert.ok(newsSource.includes('category: "WEATHER"'), "N54_BULLETINS must include a WEATHER dispatch");
+
+const newsTapeRefs = [...newsSource.matchAll(/relatedTapeId:\s*"([^"]+)"/g)].map((m) => m[1]);
+for (const ref of newsTapeRefs) {
+  assert.ok(episodeSet.has(ref), `Invalid news relatedTapeId reference: ${ref}`);
+}
+
+// 5. Core CRT visual assets
+for (const asset of [
+  "/brand/tv-glass.webp",
+  "/brand/tv-glass-1280.webp",
+  "/brand/tv-glass-960.webp",
+  "/tapes/vhs-cassette-front.webp",
+  "/tapes/vhs-cassette-normal.webp",
+  "/tapes/vhs-cassette-roughness.webp",
+  "/tapes/vhs-cassette-top.webp",
+  "/tapes/edgerunners-credits-tape.webp",
+]) {
+  assertPublicAssetExists(asset, "core CRT/VHS asset");
+}
+
+console.log(
+  `✓ All OldTape checks passed (math invariants, ${episodeIds.length} tapes, ${shotUrls.length} stills, ${charIds.length} crew dossiers, ${newsIds.length} N54 bulletins).`
+);
