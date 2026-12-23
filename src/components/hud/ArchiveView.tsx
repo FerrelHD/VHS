@@ -66,7 +66,10 @@ const ArchiveVoid = memo(function ArchiveVoid({
               } as CSSProperties
             }
           >
-            <div
+            <button
+              type="button"
+              disabled={!isMatch}
+              aria-label={`Play ${tape.code} ${tape.title}`}
               onClick={() => {
                 audio.playClick(1.2);
                 onSelectProject(idx);
@@ -78,11 +81,17 @@ const ArchiveVoid = memo(function ArchiveVoid({
               onMouseLeave={() => {
                 onHoverChange(null);
               }}
+              onFocus={() => {
+                onHoverChange(idx);
+              }}
+              onBlur={() => {
+                onHoverChange(null);
+              }}
               style={{
                 transform: `perspective(1000px) rotateY(${coord.rotY}deg) rotateX(${coord.rotX}deg) rotateZ(${coord.rotate}deg)`,
                 transformStyle: "preserve-3d",
               }}
-              className="group relative cursor-pointer select-none will-change-transform active:scale-95"
+              className="group relative cursor-pointer select-none will-change-transform active:scale-95 text-left bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
             >
               {/* Physical VHS Mini Sleeve Poster (Option 3: Analog Plastic Gloss Sheen, zero physical scale) */}
               <div className="relative w-[78px] sm:w-[98px] md:w-[118px] lg:w-[136px] aspect-[130/196] bg-[#141210] rounded-sm border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
@@ -106,12 +115,12 @@ const ArchiveVoid = memo(function ArchiveVoid({
                   <span className="font-bold text-white/70 group-hover:text-white group-hover:phosphor-glow transition-colors duration-200">
                     {tape.code}
                   </span>
-                  <span className="font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <span className="font-bold text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200">
                     PLAY ↗
                   </span>
                 </div>
               </div>
-            </div>
+            </button>
           </FloatingElement>
         );
       })}
