@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TapeProject, TAPE_PROJECTS } from "@/data/tapes";
 import { audio } from "@/lib/audio";
 import { getSleeveArchetype } from "../deck/TapeMesh";
 import { useCrtBend } from "@/lib/useCrtBend";
+import { StillLightbox } from "./StillLightbox";
 
 interface WorkDetailViewProps {
   tape: TapeProject;
@@ -29,6 +30,12 @@ interface ParallaxItem {
 export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewProps) {
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
   const scrollContentRef = useRef<HTMLDivElement>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  // Close lightbox when switching to another episode
+  useEffect(() => {
+    setLightboxIndex(null);
+  }, [tape.id]);
 
   // Apply Option B authentic CRT barrel distortion curvature (k = 0.09) matching home deck
   useCrtBend(0.09, scrollWrapperRef);
@@ -383,9 +390,15 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
         {/* 2. PRIMARY HERO SHOT: Full Height & Elastic Parallax */}
         <section className="pj-screen-height flex flex-col justify-center gap-2 flex-shrink-0">
-          <div
+          <button
+            type="button"
             data-parallax="true"
-            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[88%] aspect-[16/10] bg-black/95 border border-crt-phosphor/25 rounded-sm overflow-hidden shadow-2xl group will-change-transform"
+            onClick={() => {
+              audio.playClick(1.15);
+              setLightboxIndex(0);
+            }}
+            aria-label={`Inspect frame 01: ${tape.shots[0]?.title || tape.title}`}
+            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[88%] aspect-[16/10] bg-black/95 border border-crt-phosphor/25 hover:border-amber-400/70 rounded-sm overflow-hidden shadow-2xl group will-change-transform cursor-zoom-in p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <img
               src={tape.shots[0]?.mediaUrl || tape.image}
@@ -395,7 +408,10 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
               className="w-full h-full object-cover contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-105 transition-[filter,transform] duration-500 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-          </div>
+            <span className="absolute bottom-2 right-2 text-[9px] font-mono tracking-widest uppercase bg-black/70 px-1.5 py-0.5 text-crt-phosphor/80 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity pointer-events-none">
+              [ INSPECT ↗ ]
+            </span>
+          </button>
           <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-crt-phosphor/50 px-1">
             <span>01 • {tape.shots[0]?.title || "PRIMARY INTERFACE CAPTURE"}</span>
             <span className="truncate max-w-[240px]">{tape.shots[0]?.caption || tape.title}</span>
@@ -433,9 +449,15 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
         <section className="pj-screen-height w-full max-w-[420px] md:w-[420px] flex flex-col justify-between py-1 gap-3.5 flex-shrink-0">
           {/* Top Half Shot */}
           <div className="h-auto md:h-[calc(50%-8px)] flex flex-col justify-between gap-1">
-            <div
+            <button
+              type="button"
               data-parallax="true"
-              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 rounded-sm overflow-hidden group will-change-transform shadow-lg"
+              onClick={() => {
+                audio.playClick(1.15);
+                setLightboxIndex(Math.min(1, Math.max(0, tape.shots.length - 1)));
+              }}
+              aria-label={`Inspect frame 02.A: ${tape.shots[1]?.title || "Shot 01"}`}
+              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 hover:border-amber-400/70 rounded-sm overflow-hidden group will-change-transform shadow-lg cursor-zoom-in p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               <img
                 src={tape.shots[1]?.mediaUrl || tape.shots[0]?.mediaUrl || tape.image}
@@ -445,7 +467,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
                 className="w-full h-full object-cover object-top scale-105 contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-110 transition-[filter,transform] duration-500 pointer-events-none"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-            </div>
+            </button>
             <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono text-crt-phosphor/60 px-0.5">
               <span className="truncate">02.A • {tape.shots[1]?.title || tape.shots[0]?.title || "SYSTEM INTERFACE"}</span>
             </div>
@@ -453,9 +475,15 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
           {/* Bottom Half Shot */}
           <div className="h-auto md:h-[calc(50%-8px)] flex flex-col justify-between gap-1">
-            <div
+            <button
+              type="button"
               data-parallax="true"
-              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 rounded-sm overflow-hidden group will-change-transform shadow-lg"
+              onClick={() => {
+                audio.playClick(1.15);
+                setLightboxIndex(Math.min(2, Math.max(0, tape.shots.length - 1)));
+              }}
+              aria-label={`Inspect frame 02.B: ${tape.shots[2]?.title || "Shot 02"}`}
+              className="relative w-full md:w-auto h-auto md:h-full aspect-[16/10] max-w-full bg-black/90 border border-crt-phosphor/25 hover:border-amber-400/70 rounded-sm overflow-hidden group will-change-transform shadow-lg cursor-zoom-in p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               <img
                 src={tape.shots[2]?.mediaUrl || tape.shots[1]?.mediaUrl || tape.image}
@@ -465,7 +493,7 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
                 className="w-full h-full object-cover object-bottom contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-110 transition-[filter,transform] duration-500 pointer-events-none"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-            </div>
+            </button>
             <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-mono text-crt-phosphor/60 px-0.5">
               <span className="truncate">02.B • {tape.shots[2]?.title || tape.shots[1]?.title || "TELEMETRY OVERLAY"}</span>
             </div>
@@ -524,9 +552,15 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
         {/* 6. PANORAMIC WIDE SHOT: ASYMMETRICAL BOTTOM-GROUNDED (self-end) */}
         <section className="pj-screen-height flex flex-col justify-start md:justify-end pb-4 sm:pb-6 gap-2 flex-shrink-0">
-          <div
+          <button
+            type="button"
             data-parallax="true"
-            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[66%] aspect-[16/9] md:aspect-[21/9] min-w-0 md:min-w-[540px] bg-black/95 border border-crt-phosphor/30 rounded-sm overflow-hidden shadow-2xl group will-change-transform"
+            onClick={() => {
+              audio.playClick(1.15);
+              setLightboxIndex(Math.min(3, Math.max(0, tape.shots.length - 1)));
+            }}
+            aria-label={`Inspect panoramic frame 03: ${tape.shots[3]?.title || "Panoramic View"}`}
+            className="relative w-full max-w-[640px] md:w-auto h-auto md:h-[66%] aspect-[16/9] md:aspect-[21/9] min-w-0 md:min-w-[540px] bg-black/95 border border-crt-phosphor/30 hover:border-amber-400/70 rounded-sm overflow-hidden shadow-2xl group will-change-transform cursor-zoom-in p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <img
               src={tape.shots[3]?.mediaUrl || tape.shots[2]?.mediaUrl || tape.image}
@@ -536,7 +570,10 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
               className="w-full h-full object-cover contrast-[1.1] brightness-95 grayscale-[40%] group-hover:grayscale-0 group-hover:contrast-[1.05] group-hover:brightness-100 group-hover:scale-105 transition-[filter,transform] duration-500 pointer-events-none"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-          </div>
+            <span className="absolute bottom-2 right-2 text-[9px] font-mono tracking-widest uppercase bg-black/70 px-1.5 py-0.5 text-crt-phosphor/80 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity pointer-events-none">
+              [ INSPECT ↗ ]
+            </span>
+          </button>
           <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-crt-phosphor/50 px-1">
             <span>03 • {tape.shots[3]?.title || tape.shots[2]?.title || "EXPANDED TELEMETRY DISPLAY"}</span>
             <span className="truncate max-w-[240px]">{tape.shots[3]?.caption || tape.title}</span>
@@ -658,6 +695,18 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
           </div>
         </section>
       </div>
+
+      {/* Full-Chamber CRT Still Frame Lightbox */}
+      {lightboxIndex !== null && tape.shots.length > 0 && (
+        <StillLightbox
+          shots={tape.shots}
+          activeIndex={lightboxIndex}
+          episodeCode={tape.code}
+          fallbackImage={tape.image}
+          onClose={() => setLightboxIndex(null)}
+          onNavigate={(nextIdx) => setLightboxIndex(nextIdx)}
+        />
+      )}
     </div>
   );
 }
