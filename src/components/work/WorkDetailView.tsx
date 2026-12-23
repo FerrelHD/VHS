@@ -30,6 +30,8 @@ interface ParallaxItem {
 export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewProps) {
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
   const scrollContentRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const jumpToTargetRef = useRef<(ratio: number) => void>(() => {});
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Close lightbox when switching to another episode
@@ -104,6 +106,10 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
     const renderPosition = () => {
       if (!track || isMobile) return;
       track.style.transform = `translate3d(${-currentScroll.toFixed(1)}px, 0, 0)`;
+      if (progressBarRef.current) {
+        const pct = maxScroll > 0 ? Math.min(1, Math.max(0, currentScroll / maxScroll)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${pct.toFixed(4)})`;
+      }
     };
 
     const updateParallax = (dt: number): boolean => {
@@ -180,6 +186,19 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
 
     const addScroll = (delta: number) => {
       targetScroll = Math.max(0, Math.min(maxScroll, targetScroll + delta));
+      requestMotion();
+    };
+
+    jumpToTargetRef.current = (ratio: number) => {
+      if (isMobile) {
+        wrapper.scrollTo({
+          top: ratio * Math.max(0, wrapper.scrollHeight - wrapper.clientHeight),
+          behavior: "smooth",
+        });
+        return;
+      }
+      velocity = 0;
+      targetScroll = Math.max(0, Math.min(maxScroll, ratio * maxScroll));
       requestMotion();
     };
 
@@ -694,6 +713,36 @@ export function WorkDetailView({ tape, onBack, onNextProject }: WorkDetailViewPr
             </div>
           </div>
         </section>
+      </div>
+
+      {/* Desktop Exhibition Progress Rail & Chapter Quick-Jump */}
+      <div className="hidden lg:flex items-center gap-3 fixed bottom-[calc(var(--pad-y)+34px)] left-1/2 -translate-x-1/2 z-30 bg-black/75 border border-crt-phosphor/20 px-3 py-1 rounded-sm backdrop-blur-[1px] pointer-events-auto">
+        {[
+          { label: "INTRO", ratio: 0 },
+          { label: "01", ratio: 0.25 },
+          { label: "02", ratio: 0.52 },
+          { label: "03", ratio: 0.78 },
+          { label: "NEXT", ratio: 1 },
+        ].map((ch) => (
+          <button
+            key={ch.label}
+            type="button"
+            onClick={() => {
+              audio.playClick(1.1);
+              jumpToTargetRef.current(ch.ratio);
+            }}
+            className="text-[9px] tracking-widest uppercase text-crt-phosphor/65 hover:text-amber-400 transition-colors cursor-pointer px-1 py-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70"
+          >
+            {ch.label}
+          </button>
+        ))}
+        <div className="w-24 h-1 bg-crt-phosphor/15 overflow-hidden rounded-full" aria-hidden="true">
+          <div
+            ref={progressBarRef}
+            className="h-full w-full bg-amber-400 origin-left"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
       </div>
 
       {/* Full-Chamber CRT Still Frame Lightbox */}
