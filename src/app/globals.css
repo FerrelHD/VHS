@@ -70,6 +70,10 @@ html.bw .tv {
   filter: grayscale(1) contrast(1.15) brightness(1.03);
 }
 
+html.amber .tv {
+  filter: grayscale(1) sepia(1) hue-rotate(-14deg) saturate(2.25) contrast(1.12) brightness(0.98);
+}
+
 /* 2. Active Screen Chamber (Bounded strictly to the glass perimeter) */
 .vhs-chamber {
   position: absolute;
