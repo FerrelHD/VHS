@@ -1,13 +1,16 @@
 "use client";
 
-import { TapeProject } from "@/data/tapes";
+import { TapeProject, TAPE_PROJECTS } from "@/data/tapes";
+import { audio } from "@/lib/audio";
 import { Reveal } from "./Reveal";
 
 interface TapeSubtitleProps {
   tape: TapeProject;
+  currentIndex: number;
   onOpen: () => void;
   onPrev?: () => void;
   onNext?: () => void;
+  onSelectIndex?: (index: number) => void;
   intro?: boolean;
 }
 
@@ -17,9 +20,11 @@ interface TapeSubtitleProps {
  */
 export function TapeSubtitle({
   tape,
+  currentIndex,
   onOpen,
   onPrev,
   onNext,
+  onSelectIndex,
   intro = true,
 }: TapeSubtitleProps) {
   return (
@@ -55,7 +60,7 @@ export function TapeSubtitle({
                 e.stopPropagation();
                 onPrev();
               }}
-              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90"
+              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
               aria-label="Previous reel"
             >
               [ ◀ PREV ]
@@ -78,7 +83,7 @@ export function TapeSubtitle({
                 e.stopPropagation();
                 onNext();
               }}
-              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90"
+              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
               aria-label="Next reel"
             >
               [ NEXT ▶ ]
@@ -86,6 +91,40 @@ export function TapeSubtitle({
           )}
         </div>
       </Reveal>
+
+      {/* Line 4: 10-Slot Analog Tape Track Counter Pips */}
+      {onSelectIndex && (
+        <Reveal on={intro} i={3}>
+          <div
+            className="flex items-center justify-center gap-1.5 mt-2"
+            role="tablist"
+            aria-label="Select episode reel"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {TAPE_PROJECTS.map((item, idx) => {
+              const isActive = idx === currentIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Jump to ${item.code} ${item.title}`}
+                  onClick={() => {
+                    audio.playClick(1.1);
+                    onSelectIndex(idx);
+                  }}
+                  className={`h-1.5 transition-all cursor-pointer rounded-[1px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 ${
+                    isActive
+                      ? "w-5 bg-amber-400 shadow-[0_0_8px_rgba(245,167,66,0.75)]"
+                      : "w-2 bg-crt-phosphor/25 hover:bg-crt-phosphor/65"
+                  }`}
+                />
+              );
+            })}
+          </div>
+        </Reveal>
+      )}
     </div>
   );
 }

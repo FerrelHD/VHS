@@ -212,10 +212,12 @@ export default function Home() {
           <div className="absolute bottom-[calc(var(--pad-y)+28px)] sm:bottom-[calc(var(--pad-y)+44px)] left-0 right-0 z-30 flex justify-center pointer-events-auto px-4">
             <TapeSubtitle
               tape={currentTape}
+              currentIndex={currentIndex}
               intro={subtitleIntroStarted}
               onOpen={() => handleOpenProject(currentTape)}
               onPrev={handlePrevProject}
               onNext={handleNextProject}
+              onSelectIndex={handleIndexChange}
             />
           </div>
         )}
