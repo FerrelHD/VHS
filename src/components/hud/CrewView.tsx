@@ -1,7 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { CHARACTERS, CharacterDossier } from "@/data/characters";
+import { useMemo, useRef, useState } from "react";
+import {
+  CHARACTERS,
+  CHARACTER_STATUSES,
+  CharacterDossier,
+  CharacterStatus,
+} from "@/data/characters";
 import { audio } from "@/lib/audio";
 import { useCrtBend } from "@/lib/useCrtBend";
 
@@ -24,13 +29,35 @@ const STATUS_STYLE: Record<CharacterDossier["status"], string> = {
  */
 export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const initialCharacter =
     CHARACTERS.find((c) => c.id === initialCharacterId) || CHARACTERS[0];
   const [activeId, setActiveId] = useState<string>(initialCharacter.id);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | CharacterStatus>("ALL");
+  const [query, setQuery] = useState("");
 
   useCrtBend(0.09, containerRef);
 
-  const active = CHARACTERS.find((c) => c.id === activeId) || CHARACTERS[0];
+  const filteredCharacters = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return CHARACTERS.filter((c) => {
+      if (statusFilter !== "ALL" && c.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.alias.toLowerCase().includes(q) ||
+        c.role.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q) ||
+        c.affiliation.toLowerCase().includes(q) ||
+        c.cyberware.some((cw) => cw.toLowerCase().includes(q))
+      );
+    });
+  }, [statusFilter, query]);
+
+  const active =
+    filteredCharacters.find((c) => c.id === activeId) ||
+    filteredCharacters[0] ||
+    CHARACTERS[0];
 
   return (
     <div
@@ -62,6 +89,61 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
           >
             [ ← RETURN / ESC ]
           </button>
+        </div>
+
+        {/* Filter & Search Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-crt-phosphor/15 pb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {CHARACTER_STATUSES.map((st) => {
+              const isCurrent = statusFilter === st.id;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  aria-pressed={isCurrent}
+                  onClick={() => {
+                    audio.playClick(1.0);
+                    setStatusFilter(st.id);
+                  }}
+                  className={`text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer py-1 px-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm ${
+                    isCurrent
+                      ? "text-amber-400 font-bold phosphor-glow border-b border-amber-400"
+                      : "text-crt-phosphor/55 hover:text-white"
+                  }`}
+                >
+                  [{st.label}]
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="crew-search" className="sr-only">
+              Search operatives
+            </label>
+            <input
+              id="crew-search"
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="SEARCH NAME / CYBERWARE..."
+              className="w-full sm:w-56 bg-black/50 border border-crt-phosphor/25 focus:border-amber-400/80 px-2.5 py-1 text-[10px] sm:text-[11px] text-crt-phosphor placeholder:text-crt-phosphor/35 uppercase tracking-wider focus:outline-none rounded-sm"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playClick(0.9);
+                  setQuery("");
+                }}
+                className="text-[10px] text-crt-phosphor/60 hover:text-white cursor-pointer py-1 px-1"
+                aria-label="Clear operative search"
+              >
+                [CLR]
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Main Dossier Split */}
@@ -168,10 +250,10 @@ export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
           {/* Right: Operative Roster Selector */}
           <div className="lg:col-span-4 flex flex-col gap-1.5">
             <span className="text-[9px] sm:text-[10px] text-crt-phosphor/40 tracking-widest uppercase mb-0.5">
-              [OPERATIVE ROSTER • SELECT FILE]
+              [OPERATIVE ROSTER • {filteredCharacters.length} OF {CHARACTERS.length}]
             </span>
             <div className="space-y-1">
-              {CHARACTERS.map((char) => {
+              {filteredCharacters.map((char) => {
                 const isSelected = char.id === active.id;
                 return (
                   <button
