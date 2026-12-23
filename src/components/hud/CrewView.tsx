@@ -1,0 +1,212 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { CHARACTERS, CharacterDossier } from "@/data/characters";
+import { audio } from "@/lib/audio";
+import { useCrtBend } from "@/lib/useCrtBend";
+
+interface CrewViewProps {
+  initialCharacterId?: string;
+  onBack: () => void;
+  onSelectEpisode?: (episodeId: string) => void;
+}
+
+const STATUS_STYLE: Record<CharacterDossier["status"], string> = {
+  KIA: "text-red-400 border-red-500/40",
+  SURVIVED: "text-emerald-400 border-emerald-500/40",
+  ACTIVE: "text-amber-400 border-amber-500/40",
+};
+
+/**
+ * Night City Operative Dossier Console.
+ * Displays all 11 Cyberpunk: Edgerunners character records with CRT portraits,
+ * cyberware loadouts, voice credits, and operational status telemetry.
+ */
+export function CrewView({ initialCharacterId, onBack }: CrewViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const initialCharacter =
+    CHARACTERS.find((c) => c.id === initialCharacterId) || CHARACTERS[0];
+  const [activeId, setActiveId] = useState<string>(initialCharacter.id);
+
+  useCrtBend(0.09, containerRef);
+
+  const active = CHARACTERS.find((c) => c.id === activeId) || CHARACTERS[0];
+
+  return (
+    <div
+      ref={containerRef}
+      className="pj-view no-scrollbar select-none font-mono text-crt-phosphor overflow-y-auto px-[var(--margin)] pt-[calc(var(--pj-top)+6px)] pb-[calc(var(--pj-bottom)+24px)]"
+      tabIndex={0}
+    >
+      <div className="max-w-5xl mx-auto flex flex-col gap-4 sm:gap-6">
+        {/* Top Broadcast Banner */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-crt-phosphor/20 pb-3">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2 text-[9px] sm:text-[10px] text-crt-phosphor/60 tracking-widest uppercase">
+              <span className="text-amber-400 font-bold">[NCPD • OPERATIVE MATRIX]</span>
+              <span>•</span>
+              <span>{CHARACTERS.length} RECORDS INDEXED</span>
+            </div>
+            <h1 className="font-bit text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold leading-none text-crt-phosphor phosphor-glow uppercase tracking-tight">
+              EDGERUNNERS CREW DOSSIERS
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              audio.playClick(0.9);
+              onBack();
+            }}
+            className="self-start sm:self-auto text-white hover:text-amber-400 font-bold tracking-wider transition-colors cursor-pointer text-[10px] sm:text-xs py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+          >
+            [ ← RETURN / ESC ]
+          </button>
+        </div>
+
+        {/* Main Dossier Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+          {/* Left: Active Operative Dossier */}
+          <div className="lg:col-span-8 flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
+              {/* CRT Portrait Frame */}
+              <div className="relative w-36 sm:w-44 aspect-[3/4] bg-[#0d0d10] border border-crt-phosphor/30 rounded-sm overflow-hidden shrink-0 shadow-[0_14px_30px_rgba(0,0,0,0.8)] group">
+                <img
+                  src={active.image}
+                  alt={active.name}
+                  decoding="async"
+                  className="w-full h-full object-cover contrast-[1.1] brightness-95 grayscale-[30%] group-hover:grayscale-0 transition-[filter] duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[9px] tracking-widest uppercase">
+                  <span className="text-crt-phosphor/90 font-bold">{active.code}</span>
+                  <span className={`font-bold ${STATUS_STYLE[active.status].split(" ")[0]}`}>
+                    {active.status}
+                  </span>
+                </div>
+              </div>
+
+              {/* Core Identity */}
+              <div className="flex-1 flex flex-col gap-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-[10px] tracking-widest uppercase">
+                  <span className={`font-bold ${active.accentColor.split(" ")[0]}`}>
+                    [{active.code}]
+                  </span>
+                  <span className="text-crt-phosphor/50">{active.japaneseName}</span>
+                  <span className="text-crt-phosphor/30">•</span>
+                  <span className={`font-bold ${STATUS_STYLE[active.status].split(" ")[0]}`}>
+                    STATUS: {active.status}
+                  </span>
+                </div>
+
+                <h2 className="font-bit text-2xl sm:text-3xl md:text-4xl font-bold leading-none text-crt-phosphor phosphor-glow uppercase tracking-tight">
+                  {active.name}
+                </h2>
+
+                <p className="text-[11px] sm:text-xs text-amber-300/90 uppercase tracking-wider">
+                  {active.alias}
+                </p>
+
+                <p className="text-[11px] sm:text-xs text-crt-phosphor/85 leading-relaxed pt-1">
+                  {active.bio}
+                </p>
+              </div>
+            </div>
+
+            {/* Specs Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-y border-crt-phosphor/20 py-2.5 text-[10px] sm:text-[11px]">
+              <div>
+                <span className="text-crt-phosphor/40 block text-[9px] tracking-wider uppercase">
+                  ROLE
+                </span>
+                <span className="text-crt-phosphor font-bold block">{active.role}</span>
+              </div>
+              <div>
+                <span className="text-crt-phosphor/40 block text-[9px] tracking-wider uppercase">
+                  AFFILIATION
+                </span>
+                <span className="text-crt-phosphor font-bold block">{active.affiliation}</span>
+              </div>
+              <div>
+                <span className="text-crt-phosphor/40 block text-[9px] tracking-wider uppercase">
+                  JP VOICE
+                </span>
+                <span className="text-crt-phosphor font-bold block">{active.japaneseVoice}</span>
+              </div>
+              <div>
+                <span className="text-crt-phosphor/40 block text-[9px] tracking-wider uppercase">
+                  EN VOICE
+                </span>
+                <span className="text-crt-phosphor font-bold block">{active.englishVoice}</span>
+              </div>
+            </div>
+
+            {/* Cyberware Loadout */}
+            <div className="flex flex-col gap-2">
+              <span className="text-[9px] sm:text-[10px] text-crt-phosphor/50 tracking-widest uppercase">
+                [CYBERWARE LOADOUT • LAST KNOWN: {active.statusLocation}]
+              </span>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] sm:text-xs">
+                {active.cyberware.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 border-l border-crt-phosphor/25 pl-2.5 py-0.5 text-crt-phosphor/85"
+                  >
+                    <span className="text-amber-400 font-bold shrink-0">+</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Recorded Quote */}
+            <blockquote className="border-l-2 border-amber-400/60 pl-3 py-1 text-[11px] sm:text-xs text-crt-phosphor/80 italic">
+              &ldquo;{active.quote}&rdquo;
+            </blockquote>
+          </div>
+
+          {/* Right: Operative Roster Selector */}
+          <div className="lg:col-span-4 flex flex-col gap-1.5">
+            <span className="text-[9px] sm:text-[10px] text-crt-phosphor/40 tracking-widest uppercase mb-0.5">
+              [OPERATIVE ROSTER • SELECT FILE]
+            </span>
+            <div className="space-y-1">
+              {CHARACTERS.map((char) => {
+                const isSelected = char.id === active.id;
+                return (
+                  <button
+                    key={char.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      audio.playClick(1.1);
+                      setActiveId(char.id);
+                    }}
+                    className={`w-full text-left py-1.5 px-2 transition-all cursor-pointer border-l-2 border-b border-b-crt-phosphor/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 ${
+                      isSelected
+                        ? "text-white phosphor-glow bg-white/[0.05] border-l-amber-400 pl-2.5"
+                        : "text-crt-phosphor/65 hover:text-white hover:bg-white/[0.015] border-l-transparent"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[8px] sm:text-[9px] tracking-wider">
+                      <span className="font-bold">
+                        {isSelected ? "► " : ""}
+                        {char.code}
+                      </span>
+                      <span className={STATUS_STYLE[char.status].split(" ")[0]}>
+                        [{char.status}]
+                      </span>
+                    </div>
+                    <div className="font-bit text-sm sm:text-base font-bold uppercase leading-tight">
+                      {char.name}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
