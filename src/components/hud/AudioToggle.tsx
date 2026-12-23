@@ -8,6 +8,7 @@ export function AudioToggle() {
 
   useEffect(() => {
     setMuted(audio.isMuted);
+    return audio.subscribe(setMuted);
   }, []);
 
   const handleToggle = () => {

@@ -3,6 +3,7 @@
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private listeners = new Set<(muted: boolean) => void>();
 
   constructor() {
     if (typeof window !== "undefined") {
@@ -18,6 +19,13 @@ class AudioEngine {
     return this.muted;
   }
 
+  public subscribe(listener: (muted: boolean) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
   public setMuted(val: boolean) {
     this.muted = val;
     if (typeof window !== "undefined") {
@@ -27,6 +35,7 @@ class AudioEngine {
         // Storage unavailable
       }
     }
+    this.listeners.forEach((fn) => fn(val));
   }
 
   public toggleMute(): boolean {
@@ -191,6 +200,35 @@ class AudioEngine {
       noise.start(now);
       osc.start(now);
       osc.stop(now + 0.07);
+    } catch {
+      // Audio policies
+    }
+  }
+
+  /**
+   * Mechanical VHS cassette load / eject servo motor whirr and latch click.
+   */
+  public playEject() {
+    if (this.muted) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+
+      const motor = this.ctx.createOscillator();
+      const motorGain = this.ctx.createGain();
+      motor.type = "triangle";
+      motor.frequency.setValueAtTime(160, now);
+      motor.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+
+      motorGain.gain.setValueAtTime(0.05, now);
+      motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      motor.connect(motorGain);
+      motorGain.connect(this.ctx.destination);
+      motor.start(now);
+      motor.stop(now + 0.15);
     } catch {
       // Audio policies
     }
