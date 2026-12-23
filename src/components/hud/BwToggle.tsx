@@ -2,16 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { audio } from "@/lib/audio";
-import { emitVcrOsd } from "./VcrOsdToast";
 
 export type CrtColorMode = "clr" | "bw" | "amber";
 
 const MODE_ORDER: CrtColorMode[] = ["clr", "bw", "amber"];
 
-const MODE_META: Record<CrtColorMode, { label: string; osd: string; colorClass: string }> = {
-  clr: { label: "[CLR]", osd: "COLOR: FULL CRT", colorClass: "text-crt-amber font-bold" },
-  bw: { label: "[B&W]", osd: "COLOR: MONO B&W", colorClass: "text-crt-phosphor font-bold" },
-  amber: { label: "[AMBER]", osd: "COLOR: P3 AMBER", colorClass: "text-amber-300 font-bold" },
+const MODE_META: Record<CrtColorMode, { label: string; colorClass: string }> = {
+  clr: { label: "[CLR]", colorClass: "text-crt-amber font-bold" },
+  bw: { label: "[B&W]", colorClass: "text-crt-phosphor font-bold" },
+  amber: { label: "[AMBER]", colorClass: "text-amber-300 font-bold" },
 };
 
 function applyColorMode(mode: CrtColorMode) {
@@ -52,7 +51,6 @@ export function BwToggle() {
     } catch {
       // Storage unavailable
     }
-    emitVcrOsd(MODE_META[next].osd);
   }, []);
 
   useEffect(() => {

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { audio } from "@/lib/audio";
-import { emitVcrOsd } from "./VcrOsdToast";
 
 export function AudioToggle() {
   const [muted, setMuted] = useState(false);
@@ -19,7 +18,6 @@ export function AudioToggle() {
     if (!next) {
       audio.playClick(1.2);
     }
-    emitVcrOsd(next ? "AUDIO: MUTED" : "AUDIO: ON");
   };
 
   return (

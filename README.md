@@ -45,7 +45,7 @@ An interactive archival experience inspired by analog broadcast studio hardware 
 - **Operative Dossiers (`CREW`)**: Complete NCPD dossier console for all 11 Edgerunners characters with status filters (`KIA`, `SURVIVED`, `ACTIVE`), cyberware loadouts, JP/EN voice cast, and episode cross-links.
 - **N54 News Watch (`NEWS`)**: Rolling Night City broadcast tickers, category-filtered emergency bulletins (`BREAKING`, `CRIME`, `CORPORATE`, `WEATHER`, `CULTURE`), auto-cycle toggle, and direct episode jump links.
 - **Production Credits (`CREDITS`)**: Infinite vertical rolling credits with dynamic magnetic text repulsion around a spinning 3D VHS cassette.
-- **CRT Hardware Controls**: 3-mode phosphor display switch (`CLR` / `B&W` / `AMBER`), procedural audio toggle, VCR On-Screen Display (OSD) status toasts, URL deep linking (`?view=work&tape=ep-10`), and keyboard shortcuts manual (`?`).
+- **CRT Hardware Controls**: 3-mode phosphor display switch (`CLR` / `B&W` / `AMBER`), procedural audio toggle, URL deep linking (`?view=work&tape=ep-10`), and keyboard shortcuts manual (`?`).
 
 ---
 

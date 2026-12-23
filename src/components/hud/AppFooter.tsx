@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { BwToggle } from "./BwToggle";
 import { AudioToggle } from "./AudioToggle";
 import { ActiveSection } from "./AppHeader";
-import { emitVcrOsd } from "./VcrOsdToast";
 import { audio } from "@/lib/audio";
 import { Reveal } from "./Reveal";
 
@@ -82,7 +81,6 @@ export function AppFooter({
     if (navigator.clipboard) {
       navigator.clipboard.writeText(MY_EMAIL).catch(() => {});
     }
-    emitVcrOsd("EMAIL COPIED", MY_EMAIL);
     setCopied(true);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
