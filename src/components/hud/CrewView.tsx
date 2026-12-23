@@ -197,6 +197,33 @@ export function CrewView({
           </div>
         </div>
 
+        {/* Mobile Horizontal Roster Strip (visible below lg) */}
+        {filteredCharacters.length > 0 && (
+          <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            {filteredCharacters.map((char) => {
+              const isSelected = active?.id === char.id;
+              return (
+                <button
+                  key={`mob-${char.id}`}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    audio.playClick(1.1);
+                    setActiveId(char.id);
+                  }}
+                  className={`shrink-0 px-2.5 py-1.5 text-[10px] uppercase tracking-wider border rounded-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 ${
+                    isSelected
+                      ? "border-amber-400 text-amber-400 bg-white/[0.06] font-bold"
+                      : "border-crt-phosphor/20 text-crt-phosphor/65 hover:text-white"
+                  }`}
+                >
+                  {char.code} {char.name.split(" ")[0]}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Main Dossier Split */}
         {active ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
@@ -327,8 +354,8 @@ export function CrewView({
             )}
           </div>
 
-          {/* Right: Operative Roster Selector */}
-          <div className="lg:col-span-4 flex flex-col gap-1.5">
+          {/* Right: Operative Roster Selector (Desktop sidebar) */}
+          <div className="hidden lg:flex lg:col-span-4 flex-col gap-1.5">
             <span className="text-[9px] sm:text-[10px] text-crt-phosphor/40 tracking-widest uppercase mb-0.5">
               [OPERATIVE ROSTER • {filteredCharacters.length} OF {CHARACTERS.length}]
             </span>
@@ -368,7 +395,27 @@ export function CrewView({
             </div>
           </div>
         </div>
-        ) : null}
+        ) : (
+          <div className="border border-crt-phosphor/20 bg-black/40 p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-3">
+            <span className="text-[10px] text-red-400 tracking-widest uppercase font-bold">
+              [NO MATCHING OPERATIVE RECORDS]
+            </span>
+            <p className="text-xs text-crt-phosphor/70 max-w-md">
+              No NCPD dossier matches &ldquo;{query || statusFilter}&rdquo;. Reset filters to view all {CHARACTERS.length} indexed Edgerunners.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                audio.playClick(1.0);
+                setStatusFilter("ALL");
+                setQuery("");
+              }}
+              className="text-amber-400 hover:text-white font-bold text-xs tracking-wider uppercase cursor-pointer py-1.5 px-3 border border-amber-400/50 rounded-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70"
+            >
+              [ RESET ROSTER FILTERS ]
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
