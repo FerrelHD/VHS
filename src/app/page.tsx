@@ -14,6 +14,8 @@ import { CrewView } from "@/components/hud/CrewView";
 import { NewsView } from "@/components/hud/NewsView";
 import { ContactView } from "@/components/hud/ContactView";
 import { VhsLoader } from "@/components/hud/VhsLoader";
+import { VcrOsdToast, emitVcrOsd } from "@/components/hud/VcrOsdToast";
+import { KeyboardShortcutsModal } from "@/components/hud/KeyboardShortcutsModal";
 import { audio } from "@/lib/audio";
 
 // Client-only dynamic import for the WebGL Three.js Canvas to guarantee zero SSR hydration errors
@@ -25,11 +27,23 @@ const TapeDeck = dynamic(
   }
 );
 
+const VIEW_CHANNEL_LABELS: Record<ActiveSection, string> = {
+  deck: "CH-01 • TAPE DECK",
+  work: "PLAY • SHARD EXHIBITION",
+  archive: "CH-02 • BRAINDANCE VAULT",
+  crew: "CH-03 • OPERATIVE DOSSIERS",
+  news: "CH-04 • N54 BROADCAST",
+  contact: "CH-05 • PRODUCTION CREDITS",
+  credits: "CH-05 • PRODUCTION CREDITS",
+  profile: "CH-05 • PRODUCTION CREDITS",
+};
+
 export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [activeView, setActiveView] = useState<ActiveSection>("deck");
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(undefined);
   const [isGlitching, setIsGlitching] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   // Entrance & Loading state choreography:
   // 1. HUD (header & footer) reveals
@@ -96,6 +110,7 @@ export default function Home() {
     audio.playGlitch();
     setIsGlitching(true);
     setActiveView(next);
+    emitVcrOsd(VIEW_CHANNEL_LABELS[next]);
 
     if (glitchTimerRef.current) clearTimeout(glitchTimerRef.current);
     glitchTimerRef.current = setTimeout(() => {
@@ -141,13 +156,38 @@ export default function Home() {
   useEffect(() => {
     if (activeView === "deck") return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !showShortcuts) {
         transitionToView("deck");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeView, transitionToView]);
+  }, [activeView, showShortcuts, transitionToView]);
+
+  // Global CRT hardware hotkeys: M (mute), B (cycle color mode), ? (controls modal)
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        audio.playClick(1.1);
+        setShowShortcuts((prev) => !prev);
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        const muted = audio.toggleMute();
+        if (!muted) audio.playClick(1.2);
+        emitVcrOsd(muted ? "AUDIO: MUTED" : "AUDIO: ON");
+      } else if (e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent("oldtape:cycle-color"));
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
 
   const currentTape = TAPE_PROJECTS[currentIndex] || TAPE_PROJECTS[0];
 
@@ -165,6 +205,15 @@ export default function Home() {
 
         {/* Layer 0b: CRT Signal Glitch Transition Burst */}
         <CrtGlitchBurst active={isGlitching} />
+
+        {/* Layer 0c: VCR On-Screen Display Status Toast */}
+        <VcrOsdToast />
+
+        {/* Layer 0d: Keyboard Shortcuts Operator Manual */}
+        <KeyboardShortcutsModal
+          open={showShortcuts}
+          onClose={() => setShowShortcuts(false)}
+        />
 
         {/* Layer 1: 3D Cylindrical Tape Deck (Only visible in deck view) */}
         <div
