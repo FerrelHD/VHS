@@ -380,7 +380,10 @@ export default function Home() {
         {/* 3e. News Watch / N54 Broadcast View (Unboxed, full chamber) */}
         {activeView === "news" && (
           <div className="absolute inset-0 z-20 pointer-events-auto">
-            <NewsView onBack={handleBackToCarousel} />
+            <NewsView
+              onBack={handleBackToCarousel}
+              onSelectEpisode={handleSelectEpisodeById}
+            />
           </div>
         )}
 

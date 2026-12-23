@@ -8,11 +8,13 @@ import {
   NewsBulletin,
   NewsCategory,
 } from "@/data/news";
+import { TAPE_PROJECTS } from "@/data/tapes";
 import { audio } from "@/lib/audio";
 import { useCrtBend } from "@/lib/useCrtBend";
 
 interface NewsViewProps {
   onBack: () => void;
+  onSelectEpisode?: (episodeId: string) => void;
 }
 
 /**
@@ -21,7 +23,7 @@ interface NewsViewProps {
  * and authentic in-universe Night City emergency bulletins.
  * Tuned with compact, responsive proportions for laptops and desktops.
  */
-export function NewsView({ onBack }: NewsViewProps) {
+export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | NewsCategory>("ALL");
   const [activeId, setActiveId] = useState<string>(N54_BULLETINS[0].id);
@@ -164,7 +166,26 @@ export function NewsView({ onBack }: NewsViewProps) {
 
             <div className="border-t border-crt-phosphor/20 pt-3 flex flex-wrap items-center justify-between gap-2 text-[9px] sm:text-[10px] text-crt-phosphor/60">
               <span>STATUS: UNCONFIRMED DISPATCH • CORONADO RELAY</span>
-              <span className="text-amber-400 font-bold">RESTRICTED FOR PUBLIC RELEASE</span>
+              {activeBulletin.relatedTapeId && onSelectEpisode ? (() => {
+                const relatedTape = TAPE_PROJECTS.find(
+                  (t) => t.id === activeBulletin.relatedTapeId
+                );
+                if (!relatedTape) return null;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      audio.playClick(1.2);
+                      onSelectEpisode(relatedTape.id);
+                    }}
+                    className="text-amber-400 hover:text-white font-bold uppercase tracking-wider cursor-pointer py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+                  >
+                    [ OPEN SHARD: {relatedTape.code} {relatedTape.title} ↗ ]
+                  </button>
+                );
+              })() : (
+                <span className="text-amber-400 font-bold">RESTRICTED FOR PUBLIC RELEASE</span>
+              )}
             </div>
           </div>
 
