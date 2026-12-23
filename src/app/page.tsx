@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { TAPE_PROJECTS, TapeProject } from "@/data/tapes";
+import { getCharacterById } from "@/data/characters";
 import { CrtGlass } from "@/components/crt/CrtGlass";
 import { CrtGlitchBurst } from "@/components/crt/CrtGlitchBurst";
 import { AppHeader, ActiveSection } from "@/components/hud/AppHeader";
@@ -235,6 +236,25 @@ export default function Home() {
   }, []);
 
   const currentTape = TAPE_PROJECTS[currentIndex] || TAPE_PROJECTS[0];
+
+  // Dynamically reflect active channel, episode, or operative in browser tab title
+  useEffect(() => {
+    const base = "OLDTAPE • Analog CRT & VHS Archive";
+    if (activeView === "work") {
+      document.title = `${currentTape.code} ${currentTape.title} • OLDTAPE`;
+    } else if (activeView === "archive") {
+      document.title = `BRAINDANCE VAULT • OLDTAPE`;
+    } else if (activeView === "crew") {
+      const char = selectedCharacterId ? getCharacterById(selectedCharacterId) : undefined;
+      document.title = char ? `${char.name.toUpperCase()} DOSSIER • OLDTAPE` : `CREW DOSSIERS • OLDTAPE`;
+    } else if (activeView === "news") {
+      document.title = `N54 NEWS WATCH • OLDTAPE`;
+    } else if (activeView === "contact" || activeView === "credits") {
+      document.title = `PRODUCTION CREDITS • OLDTAPE`;
+    } else {
+      document.title = base;
+    }
+  }, [activeView, currentTape, selectedCharacterId]);
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#050505] select-none font-mono">
