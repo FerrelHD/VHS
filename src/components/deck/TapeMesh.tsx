@@ -31,15 +31,10 @@ export type SleeveArchetype =
   | "eco";
 
 export function getSleeveArchetype(tape: TapeProject): SleeveArchetype {
-  if (tape.id === "araki-art" || tape.id === "ferrel-portfolio") return "editorial";
-  if (tape.id === "tactiq") return "cyber";
-  if (tape.id === "student-life") return "swiss";
-  if (tape.id === "gunung-gede" || tape.id === "nusantara-observatory") return "expedition";
-
-  if (tape.categoryFilter === "ml") return "cyber";
-  if (tape.categoryFilter === "games") return "arcade";
-  if (tape.categoryFilter === "creative") return "editorial";
-  return "swiss";
+  if (tape.categoryFilter === "act-1") return "editorial";
+  if (tape.categoryFilter === "act-2") return "cyber";
+  if (tape.categoryFilter === "act-3") return "swiss";
+  return "editorial";
 }
 
 // 1. Shared static geometries (allocated once at module level, 0 duplicate allocations)

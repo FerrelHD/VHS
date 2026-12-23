@@ -1,4 +1,4 @@
-export type ArchiveCategoryFilter = "all" | "web" | "creative" | "ml" | "games";
+export type ArchiveCategoryFilter = "all" | "act-1" | "act-2" | "act-3";
 
 export interface ProjectMetric {
   label: string;
@@ -66,8 +66,10 @@ export interface TapeProject {
 }
 
 export const ARCHIVE_CATEGORIES: { id: ArchiveCategoryFilter; label: string }[] = [
-  { id: "all", label: "ALL EPISODES" },
-  { id: "creative", label: "SEASON 1 (10 SHARDS)" },
+  { id: "all", label: "ALL SHARDS" },
+  { id: "act-1", label: "ACT I: SANTO DOMINGO" },
+  { id: "act-2", label: "ACT II: CREW RUNS" },
+  { id: "act-3", label: "ACT III: ENDGAME" },
 ];
 
 export const TAPE_PROJECTS: TapeProject[] = [
@@ -78,7 +80,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "A kid from Santo Domingo with zero eddies and a military Sandevistan.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-1",
     "role": "David & Gloria Martinez",
     "client": "Franz Ferdinand: This Fffire",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -173,7 +175,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "Pickpocketing on the NCART line. The girl with dreams of the Moon.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-1",
     "role": "David Martinez & Lucy",
     "client": "Rosa Walton: I Really Want to Stay at Your House",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -268,7 +270,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "Ambushed by Maine's crew. A trial by fire on the industrial highway.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-1",
     "role": "Maine, Dorio, Kiwi, Pilar & David",
     "client": "The Armed: Night City Aliens",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -363,7 +365,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "Chaos with Rebecca, Maelstrom labs, and the deadly cost of street life.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-2",
     "role": "Rebecca, Pilar, Lucy & David",
     "client": "Mastiff: Acid Breaker",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -458,7 +460,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "The dark art of braindance tuning. Trapped in Jimmy Kurosaki's nightmare.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-2",
     "role": "Jimmy Kurosaki, David, Faraday & Lucy",
     "client": "Dawid Podsiadło: Where Did Your Love Go",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -553,7 +555,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "Maine's tragic cyberpsychosis. Blood, ash, and the fall of a legend.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-2",
     "role": "Maine, Dorio, David & Kiwi",
     "client": "Gazelle Twin: History",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -648,7 +650,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "Chrome-plated captain. David rises to the pinnacle of Night City's underworld.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-3",
     "role": "David Martinez (Leader), Lucy, Rebecca & Falco",
     "client": "Tomb Mold: Flesh & Iron",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -743,7 +745,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "The digital net closes. A secret war to protect the one you love.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-3",
     "role": "Lucy, David, Kiwi & Faraday",
     "client": "Rosa Walton: I Really Want to Stay at Your House",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -838,7 +840,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "The prototype cyberskeleton. A highway war against Militech and Arasaka.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-3",
     "role": "David Martinez, Rebecca, Falco & Faraday",
     "client": "Health: Major Crimes",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
@@ -933,7 +935,7 @@ export const TAPE_PROJECTS: TapeProject[] = [
     "headline": "The final stand at Arasaka Tower. Adam Smasher, a promise kept, and the Moon.",
     "year": 2076,
     "category": "BRAINDANCE SHARD",
-    "categoryFilter": "creative",
+    "categoryFilter": "act-3",
     "role": "David Martinez, Lucy, Rebecca & Adam Smasher",
     "client": "Rosa Walton: I Really Want to Stay at Your House",
     "system": "Studio Trigger · CDPR · Hiroyuki Imaishi",
