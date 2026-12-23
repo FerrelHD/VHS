@@ -228,6 +228,7 @@ export default function Home() {
               onBack={handleBackToCarousel}
               onNextProject={handleNextProject}
               onPrevProject={handlePrevProject}
+              onSelectCharacter={handleOpenCharacter}
             />
           </div>
         )}

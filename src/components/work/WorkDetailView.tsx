@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TapeProject, TAPE_PROJECTS } from "@/data/tapes";
+import { getCharactersByEpisode } from "@/data/characters";
 import { audio } from "@/lib/audio";
 import { getSleeveArchetype } from "../deck/TapeMesh";
 import { useCrtBend } from "@/lib/useCrtBend";
@@ -12,6 +13,7 @@ interface WorkDetailViewProps {
   onBack: () => void;
   onNextProject: () => void;
   onPrevProject?: () => void;
+  onSelectCharacter?: (characterId: string) => void;
 }
 
 interface ParallaxItem {
@@ -33,6 +35,7 @@ export function WorkDetailView({
   onBack,
   onNextProject,
   onPrevProject,
+  onSelectCharacter,
 }: WorkDetailViewProps) {
   const scrollWrapperRef = useRef<HTMLDivElement>(null);
   const scrollContentRef = useRef<HTMLDivElement>(null);
@@ -50,6 +53,7 @@ export function WorkDetailView({
 
   const currentIndex = TAPE_PROJECTS.findIndex((t) => t.id === tape.id);
   const nextTape = TAPE_PROJECTS[(currentIndex + 1) % TAPE_PROJECTS.length];
+  const featuredOperatives = getCharactersByEpisode(tape.id);
 
   // Native Arc Marumo Physics Engine
   useEffect(() => {
@@ -671,11 +675,35 @@ export function WorkDetailView({
           {tape.takeaways && tape.takeaways.length > 0 && (
             <div className="flex flex-col gap-1.5 pt-2 border-t border-crt-phosphor/15 z-10">
               <span className="text-[9px] text-crt-phosphor/50 tracking-wider uppercase">
-                {tape.id.startsWith("ep-") ? "KEY QUOTE" : "TAKEAWAY NOTES"}
+                KEY QUOTE
               </span>
               <p className="text-[10px] sm:text-[11px] text-crt-phosphor/75 italic leading-snug">
                 &ldquo;{tape.takeaways[0]}&rdquo;
               </p>
+            </div>
+          )}
+
+          {/* Featured Operatives Cross-Links */}
+          {featuredOperatives.length > 0 && onSelectCharacter && (
+            <div className="flex flex-col gap-1.5 pt-2 border-t border-crt-phosphor/15 z-10">
+              <span className="text-[9px] text-crt-phosphor/50 tracking-wider uppercase">
+                FEATURED OPERATIVES (OPEN DOSSIER)
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {featuredOperatives.map((op) => (
+                  <button
+                    key={op.id}
+                    type="button"
+                    onClick={() => {
+                      audio.playClick(1.15);
+                      onSelectCharacter(op.id);
+                    }}
+                    className="text-[10px] text-crt-phosphor/80 hover:text-amber-400 border border-crt-phosphor/25 hover:border-amber-400/70 px-1.5 py-0.5 rounded-sm transition-colors cursor-pointer uppercase tracking-wider focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70"
+                  >
+                    {op.name} ↗
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </section>
