@@ -1,3 +1,12 @@
+export type CharacterStatus = "KIA" | "SURVIVED" | "ACTIVE";
+
+export const CHARACTER_STATUSES: { id: "ALL" | CharacterStatus; label: string }[] = [
+  { id: "ALL", label: "ALL OPERATIVES" },
+  { id: "KIA", label: "KIA" },
+  { id: "SURVIVED", label: "SURVIVED" },
+  { id: "ACTIVE", label: "ACTIVE" },
+];
+
 export interface CharacterDossier {
   id: string;
   code: string;
@@ -6,7 +15,7 @@ export interface CharacterDossier {
   alias: string;
   role: string;
   affiliation: string;
-  status: "KIA" | "SURVIVED" | "ACTIVE";
+  status: CharacterStatus;
   statusLocation: string;
   cyberware: string[];
   quote: string;
@@ -15,6 +24,7 @@ export interface CharacterDossier {
   bio: string;
   image: string;
   accentColor: string;
+  relatedEpisodes: string[];
 }
 
 export const CHARACTERS: CharacterDossier[] = [
@@ -40,6 +50,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "An Arasaka Academy dropout from the Santo Domingo megatowers who installed a black-market military Sandevistan after losing his mother. Driven by the dreams of others, he rocketed through the Night City underworld until chrome demanded its ultimate price.",
     image: "/characters/david.webp",
     accentColor: "text-amber-400 border-amber-400/50",
+    relatedEpisodes: ["ep-01", "ep-02", "ep-07", "ep-09", "ep-10"],
   },
   {
     id: "lucy",
@@ -63,6 +74,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "An escaped Arasaka child netrunner trained in subterranean data facilities. Cynical, guarded, and lethal in cyberspace, her secret dream was escaping Earth entirely for the Moon. David gave her a ticket, but Night City kept the return fare.",
     image: "/characters/lucy.webp",
     accentColor: "text-cyan-400 border-cyan-400/50",
+    relatedEpisodes: ["ep-02", "ep-04", "ep-07", "ep-08", "ep-10"],
   },
   {
     id: "rebecca",
@@ -86,6 +98,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "A foul-mouthed, fiercely loyal solo from Watson with an appetite for extreme firepower. Despite her abrasive exterior, she stood beside David when every other ally broke, firing custom high-caliber buckshot until the sky fell.",
     image: "/characters/rebecca.webp",
     accentColor: "text-emerald-400 border-emerald-400/50",
+    relatedEpisodes: ["ep-04", "ep-07", "ep-09", "ep-10"],
   },
   {
     id: "maine",
@@ -109,6 +122,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "A towering ex-military veteran who built one of Santo Domingo's most respected mercenary outfits. As heavy combat cyberware slowly degraded his neural pathways into cyberpsychosis, he chose an explosive farewell on his own terms.",
     image: "/characters/maine.webp",
     accentColor: "text-orange-400 border-orange-400/50",
+    relatedEpisodes: ["ep-03", "ep-05", "ep-06"],
   },
   {
     id: "kiwi",
@@ -132,6 +146,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "The squad's veteran netrunner and Lucy's cynical mentor. Known for her detached composure and cigarette through her cyber-jaw, she taught that survival meant zero trust. Even when caught between fixer schemes, she secured Lucy's safety with her final transmission.",
     image: "/characters/kiwi.webp",
     accentColor: "text-purple-400 border-purple-400/50",
+    relatedEpisodes: ["ep-03", "ep-06", "ep-08", "ep-09"],
   },
   {
     id: "dorio",
@@ -155,6 +170,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "Maine's confidante, lover, and indispensable anchor. Tall, muscular, and steady under fire, she stood between Maine and his encroaching madness, ultimately shielding him from incoming MAX-TAC fire with her life.",
     image: "/characters/dorio.webp",
     accentColor: "text-rose-400 border-rose-400/50",
+    relatedEpisodes: ["ep-03", "ep-06"],
   },
   {
     id: "pilar",
@@ -178,6 +194,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "Rebecca's eccentric older brother and the squad's tech specialist. Brash and constantly cracking crude jokes, his telescopic golden fingers could hotwire any Arasaka subnet or rewire a combat turret in seconds.",
     image: "/characters/pilar.webp",
     accentColor: "text-yellow-400 border-yellow-400/50",
+    relatedEpisodes: ["ep-03", "ep-04"],
   },
   {
     id: "faraday",
@@ -201,6 +218,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "A suave, calculating fixer operating between Santo Domingo street crews and Militech executives. His trademark four cybernetic eyes tracked every shift in power, but playing both Arasaka and Maine's crew triggered his fatal plummet.",
     image: "/characters/faraday.webp",
     accentColor: "text-blue-400 border-blue-400/50",
+    relatedEpisodes: ["ep-05", "ep-08", "ep-09", "ep-10"],
   },
   {
     id: "adam-smasher",
@@ -224,6 +242,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "Night City's ultimate living weapon. With under four percent of his organic body remaining, Smasher views human flesh with absolute disgust. Dispatched by Arasaka to neutralize David's cyberskeleton, he demonstrated why legends die in Night City.",
     image: "/characters/adam-smasher.webp",
     accentColor: "text-red-500 border-red-500/50",
+    relatedEpisodes: ["ep-10"],
   },
   {
     id: "gloria",
@@ -246,6 +265,7 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "David's devoted mother who worked grueling 18-hour EMT shifts across Night City warzones. Secretly salvaging black-market cyberware from corpse bags to pay David's academy tuition, her sudden death in an expressway crossfire catalyzed David's descent into chrome.",
     image: "/characters/gloria.webp",
     accentColor: "text-teal-400 border-teal-400/50",
+    relatedEpisodes: ["ep-01"],
   },
   {
     id: "falco",
@@ -268,5 +288,14 @@ export const CHARACTERS: CharacterDossier[] = [
     bio: "The unflappable getaway driver with a signature cowboy hat and southern drawl. Behind the wheel of his customized armored transport, he out-maneuvered Militech drones and MAX-TAC gunships, honoring David's final wish to deliver Lucy safely to the stars.",
     image: "/characters/falco.webp",
     accentColor: "text-amber-300 border-amber-300/50",
+    relatedEpisodes: ["ep-07", "ep-09", "ep-10"],
   },
 ];
+
+export function getCharactersByEpisode(episodeId: string): CharacterDossier[] {
+  return CHARACTERS.filter((c) => c.relatedEpisodes.includes(episodeId));
+}
+
+export function getCharacterById(id: string): CharacterDossier | undefined {
+  return CHARACTERS.find((c) => c.id === id);
+}
