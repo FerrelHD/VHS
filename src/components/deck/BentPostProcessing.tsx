@@ -51,7 +51,7 @@ export function BentPostProcessing({ paused = false }: BentPostProcessingProps) 
   const { target, screenScene, screenCamera, material } = useMemo(() => {
     const renderTarget = new THREE.WebGLRenderTarget(1, 1, {
       type: THREE.UnsignedByteType,
-      samples: 0,
+      samples: 4, // MSAA: the canvas itself renders without antialiasing
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       generateMipmaps: false,
