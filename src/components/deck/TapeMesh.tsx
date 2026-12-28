@@ -1,10 +1,11 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { TapeProject, TAPE_PROJECTS } from "@/data/tapes";
 import { onArc, VHS_METRICS, smoothEntranceEase } from "@/lib/math";
+import { CASSETTE, CASSETTE_MATERIALS } from "./cassetteModel";
 
 export interface CarouselSharedState {
   currentOffset: number;
@@ -37,85 +38,16 @@ export function getSleeveArchetype(tape: TapeProject): SleeveArchetype {
   return "editorial";
 }
 
-// 1. Shared static geometries (allocated once at module level, 0 duplicate allocations)
+// Shared sleeve geometry (allocated once at module level)
 const SHARED_CASE_GEOMETRY = new THREE.BoxGeometry(
   VHS_METRICS.CASE.w,
   VHS_METRICS.CASE.h,
   VHS_METRICS.CASE.t
 );
-const SHARED_TAPE_GEOMETRY = new THREE.BoxGeometry(
-  VHS_METRICS.TAPE.w,
-  VHS_METRICS.TAPE.h,
-  VHS_METRICS.TAPE.t
-);
 const EMPTY_SLEEVE_MATERIAL = new THREE.MeshBasicMaterial({ visible: false });
 
-// 2. Singleton Cassette Materials & Textures (4 WebGL textures total instead of 40)
-let sharedCassetteMaterials: THREE.Material[] | null = null;
-
-function getSharedCassetteMaterials(): THREE.Material[] {
-  if (sharedCassetteMaterials) return sharedCassetteMaterials;
-
-  const loader = new THREE.TextureLoader();
-
-  const cFront = loader.load("/tapes/vhs-cassette-front.webp");
-  cFront.colorSpace = THREE.SRGBColorSpace;
-  cFront.anisotropy = 4;
-  cFront.minFilter = THREE.LinearMipmapLinearFilter;
-  cFront.magFilter = THREE.LinearFilter;
-  cFront.generateMipmaps = true;
-
-  const cNormal = loader.load("/tapes/vhs-cassette-normal.webp");
-  cNormal.anisotropy = 4;
-  cNormal.minFilter = THREE.LinearMipmapLinearFilter;
-  cNormal.magFilter = THREE.LinearFilter;
-  cNormal.generateMipmaps = true;
-
-  const cRough = loader.load("/tapes/vhs-cassette-roughness.webp");
-  cRough.anisotropy = 2;
-  cRough.minFilter = THREE.LinearMipmapLinearFilter;
-  cRough.generateMipmaps = true;
-
-  const cTop = loader.load("/tapes/vhs-cassette-top.webp");
-  cTop.colorSpace = THREE.SRGBColorSpace;
-  cTop.anisotropy = 4;
-  cTop.minFilter = THREE.LinearMipmapLinearFilter;
-  cTop.magFilter = THREE.LinearFilter;
-  cTop.generateMipmaps = true;
-
-  const plasticSide = new THREE.MeshStandardMaterial({
-    color: 0x14161c,
-    roughness: 0.78,
-    metalness: 0.1,
-  });
-  const plasticTop = new THREE.MeshStandardMaterial({
-    map: cTop,
-    roughness: 0.72,
-    metalness: 0.12,
-  });
-  const plasticFront = new THREE.MeshPhysicalMaterial({
-    map: cFront,
-    normalMap: cNormal,
-    normalScale: new THREE.Vector2(1.8, 1.8),
-    roughnessMap: cRough,
-    roughness: 0.65,
-    metalness: 0.14,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.28,
-    reflectivity: 0.5,
-  });
-
-  sharedCassetteMaterials = [
-    plasticSide,  // +x (right edge)
-    plasticSide,  // -x (left edge)
-    plasticTop,   // +y (top hinge face)
-    plasticSide,  // -y (bottom)
-    plasticFront, // +z (front face showing window, reel, ribs, screws)
-    plasticFront, // -z (back face)
-  ];
-
-  return sharedCassetteMaterials;
-}
+// Reel rotation per unit of carousel travel and of cassette slide
+const REEL_SPIN = { travel: 0.02, peek: 0.1 };
 
 export const TapeMesh = memo(function TapeMesh({
   tape,
@@ -125,7 +57,8 @@ export const TapeMesh = memo(function TapeMesh({
   stateRef,
 }: TapeMeshProps) {
   const groupRef = useRef<THREE.Group | null>(null);
-  const cassetteMeshRef = useRef<THREE.Mesh | null>(null);
+  const cassetteRef = useRef<THREE.Group | null>(null);
+  const hubRefs = useRef<(THREE.Mesh | null)[]>([]);
   const sleeveMeshRef = useRef<THREE.Mesh | null>(null);
   const currentPeekRef = useRef(isSelected ? VHS_METRICS.PEEK : VHS_METRICS.PEEK_IDLE);
   const lastPeekRef = useRef(currentPeekRef.current);
@@ -199,16 +132,10 @@ export const TapeMesh = memo(function TapeMesh({
     };
   }, [tape.id, tape.wearSeed, tape.color]);
 
-  // 3. Shared Cassette Body Materials (Singleton reference)
-  const cassetteMaterials = useMemo(() => {
-    if (typeof window === "undefined") return [];
-    return getSharedCassetteMaterials();
-  }, []);
-
   // Direct Hardware Frame-Rate Independent Animation Loop (0 React re-renders)
   useFrame((_, delta) => {
     const group = groupRef.current;
-    const cassette = cassetteMeshRef.current;
+    const cassette = cassetteRef.current;
     const state = stateRef.current;
     if (!group || !cassette || !state) return;
 
@@ -261,6 +188,13 @@ export const TapeMesh = memo(function TapeMesh({
     }
     cassette.visible = isSelected || currentPeekRef.current > 0.5;
 
+    // Reels turn with the carousel and the slide, so they come to rest when the deck does
+    if (cassette.visible) {
+      const spin =
+        state.currentOffset * REEL_SPIN.travel + currentPeekRef.current * REEL_SPIN.peek;
+      for (const hub of hubRefs.current) if (hub) hub.rotation.z = -spin;
+    }
+
     // 6. Dynamic Phosphor Smoothstep Lighting Falloff & Entrance Fade-In
     const litFactor = Math.max(0, 1 - distUnits / 1.75);
     const lit = litFactor * litFactor * (3 - 2 * litFactor) * easeM;
@@ -287,12 +221,24 @@ export const TapeMesh = memo(function TapeMesh({
       }}
     >
       {/* 1. Inner VHS Cassette (Slides out smoothly when selected, hidden when idle) */}
-      <mesh
-        ref={cassetteMeshRef}
-        geometry={SHARED_TAPE_GEOMETRY}
-        visible={isSelected}
-        material={cassetteMaterials}
-      />
+      <group ref={cassetteRef} visible={isSelected}>
+        <mesh geometry={CASSETTE.shell} material={CASSETTE_MATERIALS.shell} />
+        <mesh geometry={CASSETTE.screws} material={CASSETTE_MATERIALS.screws} />
+        <mesh geometry={CASSETTE.well} material={CASSETTE_MATERIALS.well} />
+        <mesh geometry={CASSETTE.spools} material={CASSETTE_MATERIALS.spools} />
+        {CASSETTE.hubPositions.map((position, i) => (
+          <mesh
+            key={i}
+            ref={(el) => {
+              hubRefs.current[i] = el;
+            }}
+            geometry={CASSETTE.hub}
+            material={CASSETTE_MATERIALS.hub}
+            position={position}
+          />
+        ))}
+        <mesh geometry={CASSETTE.glass} material={CASSETTE_MATERIALS.glass} />
+      </group>
 
       {/* 2. Outer Cardboard Sleeve (Vertical Portrait) */}
       <mesh

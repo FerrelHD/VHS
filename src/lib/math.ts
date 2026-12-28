@@ -12,8 +12,8 @@ export const CRT_CONSTANTS = {
  */
 export const VHS_METRICS = {
   CASE: { w: 130, h: 196, t: 14 },
-  TAPE: { w: 120, h: 185, t: 10 },
-  PEEK: 52, // Proud exposure of twin spools, acrylic window, ribs, and screws
+  TAPE: { w: 106, h: 185, t: 10 },
+  PEEK: 28, // Exposes the corner screws, grip ribs and the top of the smoked window
   PEEK_IDLE: 0, // Fully tucked inside sleeve when unselected
   BASE_Y: 24, // Resting height of the sleeve center
   ARC_RADIUS: 900, // Radius of the tape carousel cylinder in 3D units
