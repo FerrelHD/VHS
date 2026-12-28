@@ -9,6 +9,9 @@ import { audio } from "@/lib/audio";
 import { TapeMesh, CarouselSharedState } from "./TapeMesh";
 import { BentPostProcessing } from "./BentPostProcessing";
 
+/** Pointer travel in px below which a press still counts as a click. */
+const CLICK_SLOP = 6;
+
 interface TapeDeckProps {
   currentIndex: number;
   onIndexChange: (index: number) => void;
@@ -339,11 +342,6 @@ export function TapeDeck({
     lastXRef.current = e.clientX;
     lastTimeRef.current = now;
     dragVelocityRef.current = 0;
-    try {
-      containerRef.current?.setPointerCapture(e.pointerId);
-    } catch {
-      // Pointer capture unsupported or unavailable
-    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -363,6 +361,17 @@ export function TapeDeck({
     const dt = Math.max(1, now - lastTimeRef.current);
     const dx = e.clientX - lastXRef.current;
     dragDistanceRef.current += Math.abs(dx);
+
+    // Capture only once this is a real drag: capturing on press would retarget the click
+    // away from the canvas and tapes could never be selected
+    const container = containerRef.current;
+    if (container && dragDistanceRef.current > CLICK_SLOP && !container.hasPointerCapture(e.pointerId)) {
+      try {
+        container.setPointerCapture(e.pointerId);
+      } catch {
+        // Pointer capture unsupported or unavailable
+      }
+    }
     lastXRef.current = e.clientX;
     lastTimeRef.current = now;
 
@@ -395,7 +404,7 @@ export function TapeDeck({
 
   const handleSelectTape = useCallback(
     (idx: number) => {
-      if (dragDistanceRef.current > 6) return;
+      if (dragDistanceRef.current > CLICK_SLOP) return;
       wakeUp();
       const N = TAPE_PROJECTS.length;
       const currentSlot = Math.round(targetOffsetRef.current / VHS_METRICS.SLOT_SPACING);

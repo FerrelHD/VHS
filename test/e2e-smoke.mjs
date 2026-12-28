@@ -18,6 +18,16 @@ async function run() {
   // Wait for VHS loader to finish
   await page.waitForTimeout(1800);
 
+  // 1b. Clicking a neighboring tape selects it, clicking the active one opens it
+  await page.waitForTimeout(5000);
+  await page.mouse.click(1010, 440);
+  await page.waitForSelector("[role=region] h2:has-text('LIKE A BOY')", { timeout: 10000 });
+  await page.waitForTimeout(2500);
+  await page.mouse.click(720, 400);
+  await page.waitForURL(/view=work&tape=ep-02/, { timeout: 10000 });
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(1800);
+
   // 2. Test Archive view + Story Arc filter + Grid view
   await page.getByRole("button", { name: "ARCHIVE", exact: true }).click();
   await page.waitForSelector("text=BRAINDANCE VAULT");
