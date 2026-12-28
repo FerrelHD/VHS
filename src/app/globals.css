@@ -232,9 +232,12 @@ html.amber .tv {
   transition: clip-path 2.2s;
 }
 
+/* Zero specificity so responsive utilities (hidden md:inline-flex) can override it */
+:where(.rv-inline) {
+  display: inline-flex;
+}
 .rv-inline {
   clip-path: inset(0px -100vw);
-  display: inline-flex;
   vertical-align: bottom;
 }
 .rv-inline:has(> .rv-in) {
