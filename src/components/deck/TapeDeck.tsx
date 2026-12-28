@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { TAPE_PROJECTS, TapeProject } from "@/data/tapes";
-import { VHS_METRICS, expDecay } from "@/lib/math";
+import { DECK_CAMERA_FOV, VHS_METRICS, expDecay, frameTape } from "@/lib/math";
 import { audio } from "@/lib/audio";
 import { TapeMesh, CarouselSharedState } from "./TapeMesh";
 import { BentPostProcessing } from "./BentPostProcessing";
@@ -17,6 +17,9 @@ interface TapeDeckProps {
   onReady?: () => void;
   onCardsEntered?: () => void;
   active?: boolean;
+  /** HUD blocks above and below the active tape; the camera frames the tape between them. */
+  headerRef: React.RefObject<HTMLElement | null>;
+  subtitleRef: React.RefObject<HTMLElement | null>;
 }
 
 function TapeCarousel({
@@ -156,24 +159,33 @@ function TapeCarousel({
 }
 
 /**
- * Dynamically adjusts 3D camera depth based on viewport aspect ratio.
- * On narrow portrait mobile screens, pulls camera back slightly to keep the active
- * cassette beautifully framed while peeking adjacent cards on both edges.
+ * Frames the active tape (sleeve + peeking cassette) in the gap between the header and the
+ * subtitle, pulling the camera back when that gap is too short for the default size.
+ * On narrow portrait screens the default is further back so adjacent cards still peek in.
  */
-function ResponsiveDeckCamera() {
-  const { camera, size } = useThree();
+function ResponsiveDeckCamera({
+  active,
+  headerRef,
+  subtitleRef,
+}: Pick<TapeDeckProps, "active" | "headerRef" | "subtitleRef">) {
+  const { camera, size, gl, invalidate } = useThree();
 
   useEffect(() => {
+    // The subtitle is only mounted in deck view; keep the last framing elsewhere
+    if (!active || !headerRef.current || !subtitleRef.current) return;
+
+    const canvas = gl.domElement.getBoundingClientRect();
+    const top = headerRef.current.getBoundingClientRect().bottom - canvas.top;
+    const bottom = subtitleRef.current.getBoundingClientRect().top - canvas.top;
     const aspect = size.width / Math.max(1, size.height);
-    if (aspect < 1) {
-      const targetZ = Math.min(840, Math.max(620, 620 / Math.max(0.68, aspect * 1.35)));
-      camera.position.set(0, 10, targetZ);
-      camera.updateProjectionMatrix();
-    } else {
-      camera.position.set(0, 0, 620);
-      camera.updateProjectionMatrix();
-    }
-  }, [camera, size.width, size.height]);
+    const baseZ =
+      aspect < 1 ? Math.min(840, Math.max(620, 620 / Math.max(0.68, aspect * 1.35))) : 620;
+
+    const { z, y } = frameTape(size.height, top, bottom, baseZ);
+    camera.position.set(0, y, z);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [active, camera, gl, headerRef, invalidate, size.width, size.height, subtitleRef]);
 
   return null;
 }
@@ -186,6 +198,8 @@ export function TapeDeck({
   onReady,
   onCardsEntered,
   active = true,
+  headerRef,
+  subtitleRef,
 }: TapeDeckProps) {
   const targetOffsetRef = useRef(currentIndex * VHS_METRICS.SLOT_SPACING);
   const isDraggingRef = useRef(false);
@@ -419,7 +433,7 @@ export function TapeDeck({
       onPointerCancel={handlePointerUp}
     >
       <Canvas
-        camera={{ position: [0, 0, 620], fov: 38, near: 10, far: 3000 }}
+        camera={{ position: [0, 0, 620], fov: DECK_CAMERA_FOV, near: 10, far: 3000 }}
         gl={{
           antialias: false,
           alpha: true,
@@ -428,7 +442,7 @@ export function TapeDeck({
         dpr={[1, 1.35]}
         frameloop={active ? (isIdle ? "demand" : "always") : "never"}
       >
-        <ResponsiveDeckCamera />
+        <ResponsiveDeckCamera active={active} headerRef={headerRef} subtitleRef={subtitleRef} />
         <TapeCarousel
           targetOffsetRef={targetOffsetRef}
           currentIndex={currentIndex}

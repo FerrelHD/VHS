@@ -30,6 +30,8 @@ const TapeDeck = dynamic(
 );
 
 export default function Home() {
+  const headerRef = useRef<HTMLDivElement>(null);
+  const subtitleRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [activeView, setActiveView] = useState<ActiveSection>("deck");
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(undefined);
@@ -284,12 +286,14 @@ export default function Home() {
               onReady={handleDeckReady}
               onCardsEntered={handleCardsEntered}
               active={activeView === "deck"}
+              headerRef={headerRef}
+              subtitleRef={subtitleRef}
             />
           </DeckErrorBoundary>
         </div>
 
         {/* Layer 2: Fixed Header across all views (Adaptive padding from mobile to desktop) */}
-        <div className="absolute top-0 left-0 right-0 z-40 pt-[clamp(18px,4vh,56px)] px-[clamp(16px,5vw,100px)] pointer-events-none">
+        <div ref={headerRef} className="absolute top-0 left-0 right-0 z-40 pt-[clamp(18px,4vh,56px)] px-[clamp(16px,5vw,100px)] pointer-events-none">
           <AppHeader
             activeView={activeView}
             intro={textIntroStarted}
@@ -312,7 +316,7 @@ export default function Home() {
         {/* Layer 3: Main Active Views */}
         {/* 3a. Reel Carousel Subtitle (When in Deck mode) */}
         {activeView === "deck" && (
-          <div className="absolute bottom-[calc(var(--pad-y)+28px)] sm:bottom-[calc(var(--pad-y)+44px)] left-0 right-0 z-30 flex justify-center pointer-events-auto px-4">
+          <div ref={subtitleRef} className="absolute bottom-[calc(var(--pad-y)+28px)] sm:bottom-[calc(var(--pad-y)+44px)] left-0 right-0 z-30 flex justify-center pointer-events-auto px-4">
             <TapeSubtitle
               tape={currentTape}
               currentIndex={currentIndex}

@@ -25,7 +25,7 @@ const FRAGMENT_SHADER = `
 
   void main() {
     // Slight scale factor (zoom ~1.07) so distorted texture completely covers the pillowed corners
-    vec2 p = (vUv * 2.0 - 1.0) * 0.935;
+    vec2 p = (vUv * 2.0 - 1.0) * ${CRT_CONSTANTS.ZOOM};
 
     // Subtle barrel distortion formula
     vec2 st = vec2(

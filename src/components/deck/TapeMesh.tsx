@@ -238,7 +238,7 @@ export const TapeMesh = memo(function TapeMesh({
 
     // 3. Cylindrical Arc Positioning (Ultra-smooth physical entrance)
     const arc = onArc(offset, VHS_METRICS.ARC_RADIUS);
-    const baseY = 24;
+    const baseY = VHS_METRICS.BASE_Y;
     const riseY = (1 - easeM) * 380; // Starts 380 units below, completely hidden outside screen
     const pushZ = Math.abs(offset) * 0.045 * state.squash;
 
