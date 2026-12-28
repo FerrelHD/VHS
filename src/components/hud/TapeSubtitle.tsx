@@ -36,20 +36,20 @@ export function TapeSubtitle({
       className="flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-transform active:scale-95"
       aria-label={`Active reel: ${tape.title} (${tape.code})`}
     >
-      {/* Lines 1-2: Dim title over a bright, narrow headline. The fixed five-line height keeps
-          the block (and the 3D framing above it) still when headlines wrap differently. */}
-      <div className="flex flex-col justify-end min-h-[5lh] font-mono text-xs sm:text-[13px] leading-tight sm:leading-tight tracking-wider uppercase">
-        <Reveal on={intro} i={0}>
-          <h2 className="text-crt-phosphor/60 group-hover:text-crt-phosphor transition-colors mb-1.5">
-            {tape.title}
-          </h2>
-        </Reveal>
-        <Reveal on={intro} i={1}>
-          <p className="max-w-[34ch] mx-auto text-balance text-crt-phosphor group-hover:text-white transition-colors phosphor-glow">
-            {tape.headline}
-          </p>
-        </Reveal>
-      </div>
+      {/* Line 1: NeueBit pixel title */}
+      <Reveal on={intro} i={0}>
+        <h2 className="font-bit text-2xl sm:text-4xl md:text-5xl font-bold tracking-wider text-crt-phosphor uppercase group-hover:text-white transition-colors phosphor-glow leading-none sm:leading-none md:leading-none whitespace-nowrap">
+          {tape.title}
+        </h2>
+      </Reveal>
+
+      {/* Line 2: Headline. The fixed two-line height keeps the block (and the 3D framing
+          above it) still when headlines wrap differently. */}
+      <Reveal on={intro} i={1}>
+        <p className="flex items-center justify-center min-h-[2lh] max-w-[48ch] mt-1 font-mono text-xs sm:text-[13px] leading-tight sm:leading-tight tracking-wider uppercase text-balance text-crt-phosphor/85 group-hover:text-white transition-colors">
+          {tape.headline}
+        </p>
+      </Reveal>
 
       {/* Line 3: Telemetry & Call to Action (Plain text without cards or badges) */}
       <Reveal on={intro} i={2}>
