@@ -11,6 +11,11 @@ async function run() {
   const pageErrors = [];
   page.on("pageerror", (err) => pageErrors.push(err.message));
 
+  const coverRequests = [];
+  page.on("request", (req) => {
+    if (req.url().includes("/tapes/ep-01-front.webp")) coverRequests.push(req.url());
+  });
+
   // 1. Load Home Deck
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("header", { timeout: 15000 });
@@ -20,6 +25,7 @@ async function run() {
 
   // 1b. Clicking a neighboring tape selects it, clicking the active one opens it
   await page.waitForTimeout(5000);
+  assert.strictEqual(new Set(coverRequests).size, 1, "Preload must reuse the deck's EP.01 cover URL");
   await page.mouse.click(1010, 440);
   await page.waitForSelector("[role=region] h2:has-text('LIKE A BOY')", { timeout: 10000 });
   await page.waitForTimeout(2500);

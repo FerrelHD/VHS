@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { TAPE_PROJECTS } from "@/data/tapes";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
+
+const firstTape = TAPE_PROJECTS[0];
 
 export const viewport: Viewport = {
   themeColor: "#050505",
@@ -68,8 +71,18 @@ export default function RootLayout({
     <html lang="en" className="h-full">
       <head>
         {/* Preload critical textures for instant LCP rendering */}
-        <link rel="preload" href="/tapes/ep-01-front.webp" as="image" type="image/webp" />
-        <link rel="preload" href="/brand/tv-glass.webp" as="image" type="image/webp" />
+        {/* URL and CORS mode must match THREE.TextureLoader in TapeMesh, or the cover downloads twice */}
+        <link
+          rel="preload"
+          href={`/tapes/${firstTape.id}-front.webp?v=${firstTape.wearSeed}`}
+          as="image"
+          type="image/webp"
+          crossOrigin="anonymous"
+        />
+        {/* Breakpoints mirror .tv-glass in globals.css */}
+        <link rel="preload" href="/brand/tv-glass.webp" as="image" type="image/webp" media="(min-width: 1025px)" />
+        <link rel="preload" href="/brand/tv-glass-1280.webp" as="image" type="image/webp" media="(min-width: 701px) and (max-width: 1024px)" />
+        <link rel="preload" href="/brand/tv-glass-960.webp" as="image" type="image/webp" media="(max-width: 700px)" />
       </head>
       <body className="h-full w-full bg-crt-dark overflow-hidden antialiased">
         {children}
