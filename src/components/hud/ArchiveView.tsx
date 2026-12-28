@@ -12,18 +12,23 @@ interface ArchiveViewProps {
   onSelectProject: (index: number) => void;
 }
 
-// 10 Floating constellation coordinates with authentic 3D spherical dome orientation (Option A)
-const SHARD_COORDINATES = [
-  { top: "6%", left: "8%", depth: 1.4, rotY: 14, rotX: -10, rotate: -3 },     // EP.01 - Top Left Outer
-  { top: "10%", left: "28%", depth: 2.2, rotY: 8, rotX: -7, rotate: 2 },      // EP.02 - Top Left Inner
-  { top: "6%", left: "64%", depth: 0.9, rotY: -8, rotX: -7, rotate: -2 },     // EP.03 - Top Right Inner
-  { top: "11%", left: "84%", depth: 1.8, rotY: -14, rotX: -10, rotate: 3 },   // EP.04 - Top Right Outer
-  { top: "42%", left: "5%", depth: 2.6, rotY: 17, rotX: 0, rotate: -2 },      // EP.05 - Mid Left Edge
-  { top: "40%", left: "85%", depth: 2.2, rotY: -17, rotX: 0, rotate: 2 },     // EP.06 - Mid Right Edge
-  { top: "72%", left: "8%", depth: 1.6, rotY: 14, rotX: 9, rotate: 2 },       // EP.07 - Bottom Left Outer
-  { top: "78%", left: "28%", depth: 0.7, rotY: 8, rotX: 7, rotate: -2 },      // EP.08 - Bottom Left Inner
-  { top: "74%", left: "62%", depth: 2.4, rotY: -8, rotX: 7, rotate: 3 },      // EP.09 - Bottom Right Inner
-  { top: "76%", left: "82%", depth: 1.8, rotY: -14, rotX: 9, rotate: -2 },    // EP.10 - Bottom Right Outer
+// Horizontal anchors: the inner column always starts past the outer tape, so narrow screens don't stack them.
+const OUTER = "max(6px, calc(6% - 12px))";
+const INNER = "max(20%, calc(max(6px, 6% - 12px) + var(--tape-w) * 1.1))";
+
+// Floating constellation, placed inside .archive-void (the area between header and footer).
+// Rows anchor to its top, middle and bottom, leaving room for the parallax drift.
+const SHARD_COORDINATES: { pos: CSSProperties; depth: number; rotY: number; rotX: number; rotate: number }[] = [
+  { pos: { top: "4%", left: OUTER }, depth: 1.4, rotY: 14, rotX: -10, rotate: -3 },     // EP.01 - Top Left Outer
+  { pos: { top: "7%", left: INNER }, depth: 2.2, rotY: 8, rotX: -7, rotate: 2 },       // EP.02 - Top Left Inner
+  { pos: { top: "4%", right: INNER }, depth: 0.9, rotY: -8, rotX: -7, rotate: -2 },    // EP.03 - Top Right Inner
+  { pos: { top: "6%", right: OUTER }, depth: 1.8, rotY: -14, rotX: -10, rotate: 3 },    // EP.04 - Top Right Outer
+  { pos: { top: "37%", left: "4%" }, depth: 2.6, rotY: 17, rotX: 0, rotate: -2 },      // EP.05 - Mid Left Edge
+  { pos: { top: "38%", right: "4%" }, depth: 2.2, rotY: -17, rotX: 0, rotate: 2 },     // EP.06 - Mid Right Edge
+  { pos: { bottom: "5%", left: OUTER }, depth: 1.6, rotY: 14, rotX: 9, rotate: 2 },     // EP.07 - Bottom Left Outer
+  { pos: { bottom: "3%", left: INNER }, depth: 0.7, rotY: 8, rotX: 7, rotate: -2 },    // EP.08 - Bottom Left Inner
+  { pos: { bottom: "7%", right: INNER }, depth: 2.4, rotY: -8, rotX: 7, rotate: 3 },   // EP.09 - Bottom Right Inner
+  { pos: { bottom: "5%", right: OUTER }, depth: 1.8, rotY: -14, rotX: 9, rotate: -2 },  // EP.10 - Bottom Right Outer
 ];
 
 const ArchiveVoid = memo(function ArchiveVoid({
@@ -37,19 +42,12 @@ const ArchiveVoid = memo(function ArchiveVoid({
 }) {
   return (
     <Floating
-      sensitivity={-1.1}
+      sensitivity={-0.6}
       easingFactor={0.06}
-      className="overflow-hidden [perspective:1200px] [transform-style:preserve-3d]"
+      className="[perspective:1200px] [transform-style:preserve-3d]"
     >
       {TAPE_PROJECTS.map((tape, idx) => {
-        const coord = SHARD_COORDINATES[idx] || {
-          top: "50%",
-          left: "50%",
-          depth: 1,
-          rotY: 0,
-          rotX: 0,
-          rotate: 0,
-        };
+        const coord = SHARD_COORDINATES[idx];
         const isMatch = matchedIds.has(tape.id);
 
         return (
@@ -59,12 +57,7 @@ const ArchiveVoid = memo(function ArchiveVoid({
             className={`transition-opacity duration-500 [transform-style:preserve-3d] ${
               isMatch ? "opacity-100" : "opacity-20 pointer-events-none"
             }`}
-            style={
-              {
-                top: coord.top,
-                left: coord.left,
-              } as CSSProperties
-            }
+            style={coord.pos}
           >
             <button
               type="button"
@@ -94,7 +87,7 @@ const ArchiveVoid = memo(function ArchiveVoid({
               className="group relative cursor-pointer select-none will-change-transform active:scale-95 text-left bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
             >
               {/* Physical VHS Mini Sleeve Poster (Option 3: Analog Plastic Gloss Sheen, zero physical scale) */}
-              <div className="relative w-[78px] sm:w-[98px] md:w-[118px] lg:w-[136px] aspect-[130/196] bg-[#141210] rounded-sm border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
+              <div className="relative w-[var(--tape-w)] aspect-[130/196] bg-[#141210] rounded-sm border border-crt-phosphor/30 group-hover:border-crt-phosphor/90 overflow-hidden transition-[border-color,box-shadow] duration-300 shadow-[0_15px_35px_rgba(0,0,0,0.85)] group-hover:shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
                 <img
                   src={`/tapes/${tape.id}-front.webp?v=${tape.wearSeed}`}
                   alt={tape.title}
@@ -327,11 +320,13 @@ export function ArchiveView({ onBack, onSelectProject }: ArchiveViewProps) {
 
       {/* 2. 3D FLOATING PARALLAX VOID OR COMPACT GRID */}
       {viewMode === "void" ? (
-        <ArchiveVoid
-          matchedIds={matchedIds}
-          onSelectProject={onSelectProject}
-          onHoverChange={handleHoverChange}
-        />
+        <div className="archive-void">
+          <ArchiveVoid
+            matchedIds={matchedIds}
+            onSelectProject={onSelectProject}
+            onHoverChange={handleHoverChange}
+          />
+        </div>
       ) : (
         <div className="absolute inset-0 z-30 overflow-y-auto no-scrollbar px-[var(--margin)] pt-[calc(var(--pj-top)+12px)] pb-[calc(var(--pj-bottom)+24px)] bg-[#09090b]/95">
           <div className="max-w-5xl mx-auto flex flex-col gap-4">

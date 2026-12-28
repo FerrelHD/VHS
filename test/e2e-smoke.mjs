@@ -36,6 +36,32 @@ async function run() {
   await page.getByRole("button", { name: /Toggle between 3D Void and Grid/i }).click();
   await page.waitForSelector("text=MY MOON MY MAN");
 
+  // 2b. Floating tapes must stay clear of the header and footer, even at full parallax drift
+  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${BASE_URL}/?view=archive`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("footer .rv-in", { state: "attached", timeout: 15000 });
+    for (const mouseY of [2, height - 2]) {
+      await page.mouse.move(width / 2, mouseY);
+      await page.waitForTimeout(1500);
+      const covered = await page.evaluate(() => {
+        const hud = [...document.querySelectorAll("header .rv-i, footer .rv-i")]
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width > 0);
+        const headerBottom = Math.max(...hud.filter((r) => r.top < innerHeight / 2).map((r) => r.bottom));
+        const footerTop = Math.min(...hud.filter((r) => r.top > innerHeight / 2).map((r) => r.top));
+        return [...document.querySelectorAll('button[aria-label^="Play EP"]')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top < headerBottom || r.bottom > footerTop;
+          })
+          .map((el) => el.getAttribute("aria-label"));
+      });
+      assert.deepStrictEqual(covered, [], `Archive tapes cover the HUD at ${width}x${height}`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // 3. Test Crew Dossiers view + status filter + operative switch
   await page.getByRole("button", { name: "CREW", exact: true }).click();
   await page.waitForSelector("text=EDGERUNNERS CREW DOSSIERS");
