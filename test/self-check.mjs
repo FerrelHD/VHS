@@ -164,6 +164,7 @@ for (const view of ["deck", "work", "archive", "crew", "news", "credits"]) {
 }
 assert.ok(fs.existsSync(path.join(ROOT, "src/app/robots.ts")), "src/app/robots.ts must exist");
 assert.ok(fs.existsSync(path.join(ROOT, "src/app/sitemap.ts")), "src/app/sitemap.ts must exist");
+assert.ok(fs.existsSync(path.join(ROOT, "src/app/opengraph-image.jpg")), "Link preview image must exist");
 
 console.log(
   `✓ All OldTape checks passed (math invariants, ${episodeIds.length} tapes, ${shotUrls.length} stills, ${charIds.length} crew dossiers, ${newsIds.length} N54 bulletins, URL & SEO routes).`
