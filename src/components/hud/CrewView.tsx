@@ -46,12 +46,12 @@ export function CrewView({
 
   useCrtBend(0.09, containerRef);
 
-  const selectCharacter = (id: string) => {
-    setActiveId(id);
-    onCharacterChange?.(id);
-  };
+  // Last id this view reported upward, so its own echo is not mistaken for outside navigation
+  const reportedIdRef = useRef<string | null>(null);
 
+  // Outside navigation (browser Back/Forward): show that operative and clear the filters
   useEffect(() => {
+    if (initialCharacterId === reportedIdRef.current) return;
     if (initialCharacterId && CHARACTERS.some((c) => c.id === initialCharacterId)) {
       setActiveId(initialCharacterId);
       setStatusFilter("ALL");
@@ -82,6 +82,7 @@ export function CrewView({
 
   useEffect(() => {
     if (active) {
+      reportedIdRef.current = active.id;
       onCharacterChange?.(active.id);
     }
   }, [active, onCharacterChange]);
@@ -230,7 +231,7 @@ export function CrewView({
                   aria-pressed={isSelected}
                   onClick={() => {
                     audio.playClick(1.1);
-                    selectCharacter(char.id);
+                    setActiveId(char.id);
                   }}
                   className={`shrink-0 px-2.5 py-1.5 text-[10px] uppercase tracking-wider border rounded-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 ${
                     isSelected
