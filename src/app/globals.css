@@ -295,10 +295,40 @@ html.amber .tv {
 
 /* Vertically scrolling page views (News, Crew): unlocks .pj-view's horizontal-gallery
    overflow and fades content out before it reaches the floating header/footer. */
-.pj-scroll {
+.pj-scroll,
+.archive-void {
   /* Header/footer offsets scale with vh (see page.tsx), so clear them on tall screens too */
   --safe-top: max(var(--pj-top), calc(clamp(18px, 4vh, 56px) + 62px));
   --safe-bottom: max(var(--pj-bottom), calc(clamp(18px, 4vh, 60px) + 54px));
+}
+
+/* Archive 3D void: tapes float strictly between header and footer, sized in cqh of this box */
+.archive-void {
+  position: absolute;
+  inset: calc(var(--safe-top) - 24px) 0 calc(var(--safe-bottom) - 24px);
+  container-type: size;
+  --tape-w: min(136px, 16.5cqh);
+}
+
+@media (max-width: 1023px) {
+  .archive-void {
+    --tape-w: min(118px, 16.5cqh);
+  }
+}
+
+@media (max-width: 767px) {
+  .archive-void {
+    --tape-w: min(98px, 14cqh);
+  }
+}
+
+@media (max-width: 639px) {
+  .archive-void {
+    --tape-w: min(78px, 11.5cqh);
+  }
+}
+
+.pj-scroll {
   --fade: linear-gradient(
     to bottom,
     transparent calc(var(--safe-top) - 18px),
