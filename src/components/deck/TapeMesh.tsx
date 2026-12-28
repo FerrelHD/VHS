@@ -4,7 +4,7 @@ import { memo, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { TapeProject, TAPE_PROJECTS } from "@/data/tapes";
-import { onArc, VHS_METRICS, smoothEntranceEase } from "@/lib/math";
+import { onFan, VHS_METRICS, smoothEntranceEase } from "@/lib/math";
 import { CASSETTE, CASSETTE_MATERIALS } from "./cassetteModel";
 
 export interface CarouselSharedState {
@@ -157,26 +157,26 @@ export const TapeMesh = memo(function TapeMesh({
 
     // 2. Frustum Culling & Entrance Visibility (Zero pop-in before animation starts)
     const easeM = smoothEntranceEase(M);
-    if (distUnits > 3.4 || easeM <= 0.0001) {
+    if (distUnits > 4.4 || easeM <= 0.0001) {
       group.visible = false;
       return;
     }
     group.visible = true;
 
-    // 3. Cylindrical Arc Positioning (Ultra-smooth physical entrance)
-    const arc = onArc(offset, VHS_METRICS.ARC_RADIUS);
+    // 3. Fan Positioning (Ultra-smooth physical entrance)
+    const fan = onFan(offset);
     const baseY = VHS_METRICS.BASE_Y;
     const riseY = (1 - easeM) * 380; // Starts 380 units below, completely hidden outside screen
     const pushZ = Math.abs(offset) * 0.045 * state.squash;
 
-    group.position.set(arc.x, baseY - riseY, -arc.dropZ - pushZ);
+    group.position.set(fan.x, baseY - fan.dropY - riseY, -pushZ);
 
     // 4. 3D Physical Swoop Tilt + Velocity Banking + Mouse Parallax
     const isCenter = Math.max(0, 1 - distUnits);
     const tiltX = -0.32 * (1 - easeM) - 0.38 * state.squash - 0.16 * state.tilt.y * isCenter;
     const bankY = Math.max(-0.45, Math.min(0.45, -0.00014 * state.velocity)) + 0.22 * state.tilt.x * isCenter;
 
-    group.rotation.set(tiltX, arc.rotationY + bankY, 0);
+    group.rotation.set(tiltX, bankY, fan.rotationZ);
 
     // 5. Cassette Peek Animation (Slides out gracefully once sleeve reaches resting position)
     const shouldPeek = isSelected && easeM > 0.65;

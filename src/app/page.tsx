@@ -265,7 +265,7 @@ export default function Home() {
           onClose={() => setShowShortcuts(false)}
         />
 
-        {/* Layer 1: 3D Cylindrical Tape Deck (Only visible in deck view) */}
+        {/* Layer 1: 3D Fanned Tape Deck (Only visible in deck view) */}
         <div
           className={`absolute inset-0 w-full h-full transition-opacity duration-500 z-10 ${
             activeView === "deck"

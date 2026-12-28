@@ -1,6 +1,6 @@
 # VHS • CYBERPUNK: EDGERUNNERS (SEASON 1)
 
-> Vintage CRT Studio Monitor & 3D Cylindrical VHS Braindance Shard Archive for **Cyberpunk: Edgerunners**.
+> Vintage CRT Studio Monitor & 3D VHS Braindance Shard Archive for **Cyberpunk: Edgerunners**.
 
 An interactive archival experience inspired by analog broadcast studio hardware (Sony Trinitron PVM), curved CRT phosphors, and physical VHS cassette sleeves. Showcasing all 10 episodes and 11 operative dossiers from Studio TRIGGER and CD PROJEKT RED's *Cyberpunk: Edgerunners*.
 
@@ -39,7 +39,7 @@ An interactive archival experience inspired by analog broadcast studio hardware 
 
 ## Key Features
 
-- **3D Cylindrical Tape Deck**: Infinite looping VHS sleeve carousel with 10-slot tactile track counter, numeric quick-jump (`1`–`9`, `0`), and WebGL 2D fallback boundary.
+- **3D Fanned Tape Deck**: Infinite looping VHS sleeve carousel with 10-slot tactile track counter, numeric quick-jump (`1`–`9`, `0`), and WebGL 2D fallback boundary.
 - **Horizontal Exhibition & Frame Inspector**: Full-chamber kinetic gallery exhibiting 40 curated 1080p Studio Trigger stills, chapter scrubber, featured operative links, shareable URLs, and fullscreen CRT Still Lightbox.
 - **Braindance Vault (`ARCHIVE`)**: Story Arc filters (`ACT I–III`), live search (`/`), and toggleable **3D Floating Void** or **Compact Grid** views.
 - **Operative Dossiers (`CREW`)**: Complete NCPD dossier console for all 11 Edgerunners characters with status filters (`KIA`, `SURVIVED`, `ACTIVE`), cyberware loadouts, JP/EN voice cast, and episode cross-links.

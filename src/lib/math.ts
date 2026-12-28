@@ -16,19 +16,22 @@ export const VHS_METRICS = {
   PEEK: 28, // Exposes the corner screws, grip ribs and the top of the smoked window
   PEEK_IDLE: 0, // Fully tucked inside sleeve when unselected
   BASE_Y: 24, // Resting height of the sleeve center
-  ARC_RADIUS: 900, // Radius of the tape carousel cylinder in 3D units
-  SLOT_SPACING: 210, // Distance between consecutive vertical tapes along the arc
+  FAN_RADIUS: 650, // Radius of the wheel the tapes fan out on
+  FAN_STEP: (15 * Math.PI) / 180, // Lean between neighboring tapes
+  SLOT_SPACING: 210, // Carousel travel between consecutive tapes
 };
 
 /**
- * Calculates 3D position and rotation on a cylindrical arc.
+ * Position and lean of a tape on the fan: every slot sits on one large wheel whose hub is
+ * far below the screen, so neighbors swing down and tilt outward.
  */
-export function onArc(offset: number, arcRadius = VHS_METRICS.ARC_RADIUS) {
-  const angle = offset / arcRadius;
+export function onFan(offset: number) {
+  const { FAN_RADIUS, FAN_STEP, SLOT_SPACING } = VHS_METRICS;
+  const angle = (offset / SLOT_SPACING) * FAN_STEP;
   return {
-    x: arcRadius * Math.sin(angle),
-    dropZ: arcRadius * (1 - Math.cos(angle)),
-    rotationY: angle,
+    x: FAN_RADIUS * Math.sin(angle),
+    dropY: FAN_RADIUS * (1 - Math.cos(angle)),
+    rotationZ: -angle,
   };
 }
 

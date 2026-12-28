@@ -19,29 +19,16 @@ function assertPublicAssetExists(webPath, context) {
 // 1. Math constants & invariants synced with src/lib/math.ts
 const mathSource = readSource("src/lib/math.ts");
 const kMatch = mathSource.match(/K:\s*([0-9.]+)/);
-const arcRadiusMatch = mathSource.match(/ARC_RADIUS:\s*([0-9.]+)/);
 const slotSpacingMatch = mathSource.match(/SLOT_SPACING:\s*([0-9.]+)/);
 
 assert.ok(kMatch, "CRT_CONSTANTS.K must be defined in src/lib/math.ts");
-assert.ok(arcRadiusMatch, "VHS_METRICS.ARC_RADIUS must be defined in src/lib/math.ts");
 assert.ok(slotSpacingMatch, "VHS_METRICS.SLOT_SPACING must be defined in src/lib/math.ts");
 
 const K = Number(kMatch[1]);
-const ARC_RADIUS = Number(arcRadiusMatch[1]);
 const SLOT_SPACING = Number(slotSpacingMatch[1]);
 
 assert.strictEqual(K, 0.07, "CRT_CONSTANTS.K must equal 0.07");
-assert.strictEqual(ARC_RADIUS, 900, "VHS_METRICS.ARC_RADIUS must equal 900");
 assert.strictEqual(SLOT_SPACING, 210, "VHS_METRICS.SLOT_SPACING must equal 210");
-
-function onArc(offset, arcRadius = ARC_RADIUS) {
-  const angle = offset / arcRadius;
-  return {
-    x: arcRadius * Math.sin(angle),
-    dropZ: arcRadius * (1 - Math.cos(angle)),
-    rotationY: angle,
-  };
-}
 
 function expDecay(current, target, speed, dt) {
   return target + (current - target) * Math.exp(-speed * dt);
@@ -52,20 +39,6 @@ function smoothEntranceEase(t) {
   const oneMinusT2 = 1 - clamped * clamped;
   return 1 - oneMinusT2 * oneMinusT2 * oneMinusT2;
 }
-
-const center = onArc(0);
-assert.strictEqual(center.x, 0, "Center X must be 0");
-assert.strictEqual(center.dropZ, 0, "Center dropZ must be 0");
-assert.strictEqual(center.rotationY, 0, "Center rotationY must be 0");
-
-const right = onArc(SLOT_SPACING);
-assert.ok(right.x > 0, "Positive offset X must be > 0");
-assert.ok(right.dropZ > 0, "Positive offset dropZ must curve backward");
-assert.ok(right.rotationY > 0, "Positive offset rotationY must be > 0");
-
-const left = onArc(-SLOT_SPACING);
-assert.strictEqual(Math.round(left.x), -Math.round(right.x), "Arc X must be symmetric");
-assert.strictEqual(Math.round(left.dropZ), Math.round(right.dropZ), "Arc dropZ must be symmetric");
 
 let decayVal = 0;
 for (let i = 0; i < 60; i++) {
@@ -85,9 +58,19 @@ assert.ok(
 const mathJs = ts.transpileModule(mathSource, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const { frameTape, VHS_METRICS, CRT_CONSTANTS, DECK_CAMERA_FOV } = await import(
+const { frameTape, onFan, VHS_METRICS, CRT_CONSTANTS, DECK_CAMERA_FOV } = await import(
   `data:text/javascript,${encodeURIComponent(mathJs)}`
 );
+const right = onFan(SLOT_SPACING);
+const left = onFan(-SLOT_SPACING);
+assert.deepStrictEqual([onFan(0).x, onFan(0).dropY], [0, 0], "The active tape must sit upright at the center");
+assert.ok(right.x > VHS_METRICS.CASE.w, "Neighboring tapes must not cover the active one");
+assert.ok(right.dropY > 0 && right.rotationZ < 0, "Right neighbor must drop and lean outward");
+assert.ok(
+  Math.abs(left.x + right.x) < 1e-9 && Math.abs(left.rotationZ + right.rotationZ) < 1e-9,
+  "Fan must be symmetric"
+);
+
 for (const [height, top, bottom, minZ] of [
   [798, 59, 622, 620], // 1600x842
   [607, 49, 439, 620], // 1280x640
