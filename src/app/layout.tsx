@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -9,9 +10,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://vhs-portfolio.vercel.app"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: "OLDTAPE • Analog CRT & VHS Archive",
   description: "Interactive 3D VHS Tape Carousel with Optical CRT Barrel Distortion and Procedural Patina by Ferrel Rashad Akeyla.",
   authors: [{ name: "Ferrel Rashad Akeyla", url: "https://github.com/FerrelHD" }],
