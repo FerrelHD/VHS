@@ -38,7 +38,7 @@ export function TapeSubtitle({
     >
       {/* Line 1: NeueBit pixel title */}
       <Reveal on={intro} i={0}>
-        <h2 className="font-bit text-2xl sm:text-4xl md:text-5xl font-bold tracking-wider text-crt-phosphor uppercase group-hover:text-white transition-colors phosphor-glow leading-none sm:leading-none md:leading-none whitespace-nowrap">
+        <h2 className="font-bit text-xl sm:text-3xl font-bold tracking-wider text-crt-phosphor uppercase group-hover:text-white transition-colors phosphor-glow leading-none sm:leading-none whitespace-nowrap">
           {tape.title}
         </h2>
       </Reveal>
