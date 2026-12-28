@@ -90,7 +90,7 @@ export function AppFooter({
     <footer className="w-full flex items-center justify-between select-none z-40 tracking-wider shrink-0 font-mono text-[clamp(11px,1.15vw,16px)] pointer-events-none">
       {/* 1. Left: Local Timezone Clock & B&W Mode Switch (Adaptive gap) */}
       <div className="flex items-center gap-[clamp(12px,2.5vw,36px)] pointer-events-auto">
-        <Reveal on={intro} i={3} inline>
+        <Reveal on={intro} i={3} inline className="hidden sm:inline-flex">
           <WibClock />
         </Reveal>
         <Reveal on={intro} i={4} inline>

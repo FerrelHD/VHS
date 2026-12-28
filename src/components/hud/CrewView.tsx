@@ -87,6 +87,11 @@ export function CrewView({
   }, [active, onCharacterChange]);
 
   useEffect(() => {
+    const revealItem = (id: string) =>
+      containerRef.current
+        ?.querySelector(`[data-item="${id}"]`)
+        ?.scrollIntoView({ block: "nearest" });
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const inInput = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
@@ -106,6 +111,7 @@ export function CrewView({
         if (next) {
           audio.playClick(1.1);
           setActiveId(next.id);
+          revealItem(next.id);
         }
       } else if (e.key === "ArrowUp" || e.key === "k") {
         e.preventDefault();
@@ -116,6 +122,7 @@ export function CrewView({
         if (prev) {
           audio.playClick(1.1);
           setActiveId(prev.id);
+          revealItem(prev.id);
         }
       }
     };
@@ -127,7 +134,7 @@ export function CrewView({
   return (
     <div
       ref={containerRef}
-      className="pj-view no-scrollbar select-none font-mono text-crt-phosphor overflow-y-auto px-[var(--margin)] pt-[calc(var(--pj-top)+6px)] pb-[calc(var(--pj-bottom)+24px)]"
+      className="pj-view pj-scroll no-scrollbar select-none font-mono text-crt-phosphor"
       tabIndex={0}
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-4 sm:gap-6">
@@ -385,6 +392,7 @@ export function CrewView({
                 return (
                   <button
                     key={char.id}
+                    data-item={char.id}
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => {

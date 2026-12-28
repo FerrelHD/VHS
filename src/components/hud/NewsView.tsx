@@ -57,6 +57,11 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
 
   // Keyboard cycling through dispatch archive
   useEffect(() => {
+    const revealItem = (id: string) =>
+      containerRef.current
+        ?.querySelector(`[data-item="${id}"]`)
+        ?.scrollIntoView({ block: "nearest" });
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (filteredBulletins.length <= 1) return;
       const target = e.target as HTMLElement | null;
@@ -69,6 +74,7 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
         if (next) {
           audio.playClick(1.1);
           setActiveId(next.id);
+          revealItem(next.id);
         }
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
@@ -79,6 +85,7 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
         if (prev) {
           audio.playClick(1.1);
           setActiveId(prev.id);
+          revealItem(prev.id);
         }
       }
     };
@@ -89,7 +96,7 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
   return (
     <div
       ref={containerRef}
-      className="pj-view no-scrollbar select-none font-mono text-crt-phosphor overflow-y-auto px-[var(--margin)] pt-[calc(var(--pj-top)+6px)] pb-[calc(var(--pj-bottom)+24px)]"
+      className="pj-view pj-scroll no-scrollbar select-none font-mono text-crt-phosphor"
       tabIndex={0}
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-4 sm:gap-6">
@@ -260,6 +267,7 @@ export function NewsView({ onBack, onSelectEpisode }: NewsViewProps) {
                 return (
                   <button
                     key={b.id}
+                    data-item={b.id}
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => {

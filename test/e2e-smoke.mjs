@@ -38,6 +38,23 @@ async function run() {
   await page.getByRole("button", { name: "[WEATHER]", exact: true }).click();
   await page.waitForSelector("text=ACID RAIN ADVISORY");
 
+  // 4b. News & Crew must scroll to the end on short desktop viewports
+  await page.setViewportSize({ width: 1440, height: 750 });
+  for (const view of ["NEWS", "CREW"]) {
+    await page.goto(`${BASE_URL}/?view=${view.toLowerCase()}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".pj-scroll", { timeout: 15000 });
+    await page.waitForTimeout(1800);
+    await page.mouse.move(720, 375);
+    await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(400);
+    const { top, max } = await page.evaluate(() => {
+      const el = document.querySelector(".pj-scroll");
+      return { top: el.scrollTop, max: el.scrollHeight - el.clientHeight };
+    });
+    assert.ok(max > 0 && top >= max - 1, `${view} should scroll to the end (${top}/${max})`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // 5. Test Deep Link into Episode 10 + StillLightbox
   await page.goto(`${BASE_URL}/?view=work&tape=ep-10`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("text=MY MOON MY MAN", { timeout: 15000 });
@@ -72,6 +89,34 @@ async function run() {
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth
   );
   assert.strictEqual(overflowX, false, "Mobile Crew view must have zero horizontal overflow");
+
+  // 8b. Header/footer items must not overlap or leave the screen, with the widest toggle labels
+  await page.evaluate(() => {
+    localStorage.setItem("oldtape_bw", "amber");
+    localStorage.setItem("oldtape_muted", "1");
+  });
+  for (const width of [360, 390, 640, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${BASE_URL}/?view=archive`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("header nav .rv-in", { timeout: 15000 });
+    await page.waitForSelector("text=[MUTED]");
+    const collisions = await page.evaluate(() =>
+      ["header", "footer"].flatMap((bar) => {
+        const items = [...document.querySelectorAll(`${bar} .rv-i`)]
+          .map((el) => ({ text: el.textContent, rect: el.getBoundingClientRect() }))
+          .filter(({ rect }) => rect.width > 0)
+          .sort((a, b) => a.rect.left - b.rect.left);
+        return items
+          .filter(({ rect }, i) =>
+            rect.left < 0 ||
+            rect.right > window.innerWidth ||
+            (i > 0 && rect.left < items[i - 1].rect.right)
+          )
+          .map(({ text }) => `${bar}: ${text}`);
+      })
+    );
+    assert.deepStrictEqual(collisions, [], `HUD items collide at ${width}px`);
+  }
 
   assert.strictEqual(
     pageErrors.length,

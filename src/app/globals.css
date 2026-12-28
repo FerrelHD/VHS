@@ -232,9 +232,12 @@ html.amber .tv {
   transition: clip-path 2.2s;
 }
 
+/* Zero specificity so responsive utilities (hidden md:inline-flex) can override it */
+:where(.rv-inline) {
+  display: inline-flex;
+}
 .rv-inline {
   clip-path: inset(0px -100vw);
-  display: inline-flex;
   vertical-align: bottom;
 }
 .rv-inline:has(> .rv-in) {
@@ -288,6 +291,28 @@ html.amber .tv {
   z-index: 10;
   transform: scale(1.03);
   transform-origin: center center;
+}
+
+/* Vertically scrolling page views (News, Crew): unlocks .pj-view's horizontal-gallery
+   overflow and fades content out before it reaches the floating header/footer. */
+.pj-scroll {
+  /* Header/footer offsets scale with vh (see page.tsx), so clear them on tall screens too */
+  --safe-top: max(var(--pj-top), calc(clamp(18px, 4vh, 56px) + 62px));
+  --safe-bottom: max(var(--pj-bottom), calc(clamp(18px, 4vh, 60px) + 54px));
+  --fade: linear-gradient(
+    to bottom,
+    transparent calc(var(--safe-top) - 18px),
+    #000 calc(var(--safe-top) + 4px),
+    #000 calc(100% - var(--safe-bottom) - 24px),
+    transparent calc(100% - var(--safe-bottom) + 14px)
+  );
+  padding: calc(var(--safe-top) + 6px) var(--margin) calc(var(--safe-bottom) + 24px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: calc(var(--safe-top) + 6px) 0 calc(var(--safe-bottom) + 24px);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 
 .pj-track {

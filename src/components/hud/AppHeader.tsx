@@ -57,8 +57,8 @@ export function AppHeader({
 
   return (
     <header className="w-full flex items-center justify-between select-none z-40 font-mono tracking-wider shrink-0 relative pointer-events-auto">
-      {/* 1. Left: Home status & Running Timecode (Adaptive gap) */}
-      <div className="flex items-center gap-[clamp(16px,8vw,214px)]">
+      {/* 1. Left: Home status & Running Timecode (hidden on mobile, where the logo is the home button) */}
+      <div className="hidden md:flex items-center gap-[clamp(16px,8vw,214px)]">
         <Reveal on={intro} i={1} inline>
           <button
             type="button"
@@ -91,8 +91,8 @@ export function AppHeader({
         </Reveal>
       </div>
 
-      {/* 2. Center: Brand Lockup (Dead Center, adaptive font in authentic NeueBit pixel font) */}
-      <div className="absolute left-1/2 -translate-x-1/2 flex items-center select-none z-10">
+      {/* 2. Brand Lockup (Left on mobile, dead center from md, adaptive font in authentic NeueBit pixel font) */}
+      <div className="md:absolute md:left-1/2 md:-translate-x-1/2 flex items-center select-none z-10">
         <Reveal on={intro} i={0}>
           <button
             type="button"
