@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 
 const ROOT = process.cwd();
 const PUBLIC_DIR = path.join(ROOT, "public");
@@ -79,6 +80,30 @@ assert.ok(
     smoothEntranceEase(0.5) < smoothEntranceEase(0.75),
   "smoothEntranceEase must be strictly increasing on (0, 1)"
 );
+
+// 1b. Deck framing: the active tape must stay between the header and the subtitle
+const mathJs = ts.transpileModule(mathSource, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const { frameTape, VHS_METRICS, CRT_CONSTANTS, DECK_CAMERA_FOV } = await import(
+  `data:text/javascript,${encodeURIComponent(mathJs)}`
+);
+for (const [height, top, bottom, minZ] of [
+  [798, 59, 622, 620], // 1600x842
+  [607, 49, 439, 620], // 1280x640
+  [1024, 69, 838, 620], // 1920x1080
+  [827, 58, 629, 840], // 390x844
+]) {
+  const { z, y } = frameTape(height, top, bottom, minZ);
+  const visible =
+    2 * (z - VHS_METRICS.CASE.t / 2) * Math.tan((DECK_CAMERA_FOV * Math.PI) / 360) * CRT_CONSTANTS.ZOOM;
+  const toPx = (worldY) => height / 2 - ((worldY - y) * height) / visible;
+  const tapeTop = toPx(VHS_METRICS.BASE_Y + VHS_METRICS.PEEK + VHS_METRICS.TAPE.h / 2);
+  const tapeBottom = toPx(VHS_METRICS.BASE_Y - VHS_METRICS.CASE.h / 2);
+  assert.ok(z >= minZ, `Camera must not move closer than ${minZ}`);
+  assert.ok(tapeTop > top, `Tape overlaps header at canvas height ${height}`);
+  assert.ok(tapeBottom < bottom, `Tape overlaps subtitle at canvas height ${height}`);
+}
 
 // 2. Episode data & public asset integrity (src/data/tapes.ts)
 const tapesSource = readSource("src/data/tapes.ts");
