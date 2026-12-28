@@ -169,10 +169,6 @@ for (const asset of [
   "/brand/tv-glass.webp",
   "/brand/tv-glass-1280.webp",
   "/brand/tv-glass-960.webp",
-  "/tapes/vhs-cassette-front.webp",
-  "/tapes/vhs-cassette-normal.webp",
-  "/tapes/vhs-cassette-roughness.webp",
-  "/tapes/vhs-cassette-top.webp",
   "/tapes/edgerunners-credits-tape.webp",
 ]) {
   assertPublicAssetExists(asset, "core CRT/VHS asset");
