@@ -37,6 +37,7 @@ export const metadata: Metadata = {
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
+  // Preview image comes from opengraph-image.jpg (regenerate with scripts/generate-og-image.mjs)
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -44,21 +45,12 @@ export const metadata: Metadata = {
     siteName: "OLDTAPE • Analog CRT & VHS Archive",
     title: "OLDTAPE • Analog CRT & VHS Archive",
     description: "Interactive 3D VHS Tape Carousel with Optical CRT Barrel Distortion and Procedural Patina.",
-    images: [
-      {
-        url: "/tapes/ep-01-front.webp",
-        width: 1200,
-        height: 630,
-        alt: "OLDTAPE Cyberpunk Edgerunners VHS Tape Carousel",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "OLDTAPE • Analog CRT & VHS Archive",
     description: "Interactive 3D VHS Tape Carousel with Optical CRT Barrel Distortion and Procedural Patina.",
     creator: "@FerrelHD",
-    images: ["/tapes/ep-01-front.webp"],
   },
 };
 
