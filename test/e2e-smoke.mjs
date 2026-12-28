@@ -38,6 +38,23 @@ async function run() {
   await page.getByRole("button", { name: "[WEATHER]", exact: true }).click();
   await page.waitForSelector("text=ACID RAIN ADVISORY");
 
+  // 4b. News & Crew must scroll to the end on short desktop viewports
+  await page.setViewportSize({ width: 1440, height: 750 });
+  for (const view of ["NEWS", "CREW"]) {
+    await page.goto(`${BASE_URL}/?view=${view.toLowerCase()}`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".pj-scroll", { timeout: 15000 });
+    await page.waitForTimeout(1800);
+    await page.mouse.move(720, 375);
+    await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(400);
+    const { top, max } = await page.evaluate(() => {
+      const el = document.querySelector(".pj-scroll");
+      return { top: el.scrollTop, max: el.scrollHeight - el.clientHeight };
+    });
+    assert.ok(max > 0 && top >= max - 1, `${view} should scroll to the end (${top}/${max})`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // 5. Test Deep Link into Episode 10 + StillLightbox
   await page.goto(`${BASE_URL}/?view=work&tape=ep-10`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("text=MY MOON MY MAN", { timeout: 15000 });
