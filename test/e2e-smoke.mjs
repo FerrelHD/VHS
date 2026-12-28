@@ -30,7 +30,26 @@ async function run() {
   await page.getByRole("button", { name: "CREW", exact: true }).click();
   await page.waitForSelector("text=EDGERUNNERS CREW DOSSIERS");
   await page.getByRole("button", { name: "[SURVIVED]", exact: true }).click();
-  await page.waitForSelector("text=Lucy Kushinada");
+  await page.waitForSelector("h2:has-text('Lucy Kushinada')");
+  await page.waitForTimeout(300);
+  const survivedFilter = page.getByRole("button", { name: "[SURVIVED]", exact: true });
+  assert.strictEqual(
+    await survivedFilter.getAttribute("aria-pressed"),
+    "true",
+    "Status filter must stay selected after the active operative changes"
+  );
+  await page.waitForSelector("text=2 OF 11");
+
+  // 3b. Search must survive the operative change it triggers
+  await page.getByRole("button", { name: "[ALL OPERATIVES]", exact: true }).click();
+  await page.locator("#crew-search").pressSequentially("falco", { delay: 60 });
+  await page.waitForSelector("h2:has-text('Falco')");
+  await page.waitForTimeout(300);
+  assert.strictEqual(await page.locator("#crew-search").inputValue(), "falco", "Search must keep its text");
+
+  // 3c. Browser Back still restores the previous operative and clears the search
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector("#crew-search")?.value === "");
 
   // 4. Test N54 News Watch view + WEATHER filter
   await page.getByRole("button", { name: "NEWS", exact: true }).click();
