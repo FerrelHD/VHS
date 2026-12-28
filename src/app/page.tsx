@@ -316,7 +316,7 @@ export default function Home() {
         {/* Layer 3: Main Active Views */}
         {/* 3a. Reel Carousel Subtitle (When in Deck mode) */}
         {activeView === "deck" && (
-          <div ref={subtitleRef} className="absolute bottom-[calc(var(--pad-y)+28px)] sm:bottom-[calc(var(--pad-y)+44px)] left-0 right-0 z-30 flex justify-center pointer-events-auto px-4">
+          <div ref={subtitleRef} className="absolute bottom-[calc(clamp(18px,4vh,60px)+42px)] xl:bottom-[calc(clamp(18px,4vh,60px)+8px)] left-0 right-0 z-30 flex justify-center pointer-events-auto px-4">
             <TapeSubtitle
               tape={currentTape}
               currentIndex={currentIndex}

@@ -33,22 +33,23 @@ export function TapeSubtitle({
       role="region"
       aria-live="polite"
       aria-atomic="true"
-      className="flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-transform active:scale-95 px-4 max-w-xl"
+      className="flex flex-col items-center justify-center text-center cursor-pointer select-none group transition-transform active:scale-95"
       aria-label={`Active reel: ${tape.title} (${tape.code})`}
     >
-      {/* Line 1: NeueBit Pixel Title (Adaptive font size) */}
-      <Reveal on={intro} i={0}>
-        <h2 className="font-bit text-2xl sm:text-4xl md:text-5xl font-bold tracking-wider text-crt-phosphor uppercase group-hover:text-white transition-colors phosphor-glow leading-tight">
-          {tape.title}
-        </h2>
-      </Reveal>
-
-      {/* Line 2: Headline / Impact phrase */}
-      <Reveal on={intro} i={1}>
-        <p className="font-mono text-[10px] sm:text-xs text-crt-phosphor/80 tracking-wider uppercase max-w-md mt-0.5 sm:mt-1 leading-relaxed">
-          {tape.headline}
-        </p>
-      </Reveal>
+      {/* Lines 1-2: Dim title over a bright, narrow headline. The fixed five-line height keeps
+          the block (and the 3D framing above it) still when headlines wrap differently. */}
+      <div className="flex flex-col justify-end min-h-[5lh] font-mono text-xs sm:text-[13px] leading-tight sm:leading-tight tracking-wider uppercase">
+        <Reveal on={intro} i={0}>
+          <h2 className="text-crt-phosphor/60 group-hover:text-crt-phosphor transition-colors mb-1.5">
+            {tape.title}
+          </h2>
+        </Reveal>
+        <Reveal on={intro} i={1}>
+          <p className="max-w-[34ch] mx-auto text-balance text-crt-phosphor group-hover:text-white transition-colors phosphor-glow">
+            {tape.headline}
+          </p>
+        </Reveal>
+      </div>
 
       {/* Line 3: Telemetry & Call to Action (Plain text without cards or badges) */}
       <Reveal on={intro} i={2}>
@@ -60,10 +61,10 @@ export function TapeSubtitle({
                 e.stopPropagation();
                 onPrev();
               }}
-              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
               aria-label="Previous reel"
             >
-              [ ◀ PREV ]
+              [ ◀<span className="hidden sm:inline"> PREV</span> ]
             </button>
           )}
 
@@ -72,7 +73,7 @@ export function TapeSubtitle({
           <span>{tape.meta.duration}</span>
           <span className="text-crt-phosphor/40">•</span>
           <span className="text-crt-phosphor group-hover:text-white transition-colors flex items-center gap-1 font-semibold">
-            <span>PLAY SHARD</span>
+            <span className="whitespace-nowrap">PLAY SHARD</span>
             <span className="text-[11px] leading-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
           </span>
 
@@ -83,10 +84,10 @@ export function TapeSubtitle({
                 e.stopPropagation();
                 onNext();
               }}
-              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
+              className="text-crt-phosphor/50 hover:text-amber-400 font-bold transition-colors cursor-pointer py-0.5 px-1 active:scale-90 whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-crt-phosphor/70 rounded-sm"
               aria-label="Next reel"
             >
-              [ NEXT ▶ ]
+              [ <span className="hidden sm:inline">NEXT </span>▶ ]
             </button>
           )}
         </div>
